@@ -14,7 +14,7 @@ const config = {
 		title: "Snibbi - Software Developer",
 		description:
 			"Backend focused software developer building reliable tools, systems, and communities.",
-		url: "https://lilsnibbi.dev",
+		url: "https://sortasly.com",
 		favicon: { url: "/favicon.ico" },
 		socialImage: {
 			url: "/public/img/opengraph.png",

@@ -1,5 +1,5 @@
 const SCRIPTS_BASE =
-	"https://raw.githubusercontent.com/lilsnibbi/scripts/refs/heads/main/lib/";
+	"https://raw.githubusercontent.com/sortasly/scripts/refs/heads/main/lib/";
 
 /**
  * One path segment, optionally nested one directory deep so that setup.sh can
