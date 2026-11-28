@@ -14,6 +14,12 @@ export interface ClientAssets {
 	styles: string[];
 }
 
+export interface BootstrapData {
+	assets: ClientAssets;
+	copyrightYear: number;
+	contactSiteKey: string;
+}
+
 export interface ContentHeading {
 	id: string;
 	label: string;
@@ -39,9 +45,7 @@ export interface NoteSummary
 }
 
 export interface ContentService {
-	bootstrap(
-		signal?: AbortSignal,
-	): Promise<{ assets: ClientAssets; copyrightYear: number }>;
+	bootstrap(signal?: AbortSignal): Promise<BootstrapData>;
 	projects(signal?: AbortSignal): Promise<Project[]>;
 	project(
 		slug: string,
@@ -99,7 +103,14 @@ export async function projectLoader({
 	return project;
 }
 
-export async function notesLoader({ request, context }: LoaderFunctionArgs) {
+export interface NotesIndexData {
+	notes: NoteSummary[] | Promise<NoteSummary[]>;
+}
+
+export async function notesLoader({
+	request,
+	context,
+}: LoaderFunctionArgs): Promise<NotesIndexData> {
 	return { notes: await context.get(contentContext).notes(request.signal) };
 }
 
@@ -114,8 +125,4 @@ export async function noteLoader({
 		.note(params.slug, request.signal);
 	if (!note) throw data("Note not found", { status: 404 });
 	return { note, dateLabel: formatNoteDate(note.date) };
-}
-
-export function contactLoader({ request, context }: LoaderFunctionArgs) {
-	return context.get(contentContext).contact(request.signal);
 }

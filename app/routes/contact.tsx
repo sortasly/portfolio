@@ -1,5 +1,5 @@
 import { ExternalLink, MessageCircle } from "lucide-react";
-import { useLoaderData } from "react-router";
+import { useRouteLoaderData } from "react-router";
 import config from "../../config";
 import { ContactForm } from "../components/contact-form";
 import { PageHeading } from "../components/page-heading";
@@ -7,10 +7,11 @@ import { PageMeta } from "../components/page-meta";
 import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
-import type { contactLoader } from "../lib/content-context";
+import type { rootLoader } from "../lib/content-context";
 
 export default function Contact() {
-	const loaderData = useLoaderData<typeof contactLoader>();
+	const siteKey =
+		useRouteLoaderData<typeof rootLoader>("root")?.contactSiteKey ?? "";
 	const discordUrl =
 		config.profile.socials.links.find((link) => link.platform === "Discord")
 			?.url ?? config.contact.website;
@@ -33,7 +34,7 @@ export default function Contact() {
 				description={config.contact.subtitle}
 			/>
 			<div className="grid items-start gap-8 min-[801px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-				<ContactForm siteKey={loaderData.siteKey} discordUrl={discordUrl} />
+				<ContactForm siteKey={siteKey} discordUrl={discordUrl} />
 				<aside
 					aria-label="Other ways to connect"
 					className="space-y-8 text-center min-[801px]:text-left"

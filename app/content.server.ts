@@ -21,6 +21,7 @@ export async function renderProjectContent(source: string) {
 
 export function createContentService(assets: ClientAssets): ContentService {
 	const projects: Project[] = config.projects.list;
+	const contactSiteKey = Bun.env.TURNSTILE_SITE_KEY?.trim() ?? "";
 	const projectArticles = new Map<string, Promise<ProjectContent>>();
 	let notes: Promise<Note[]> | undefined;
 	const readNotes = () => (notes ??= loadNotes("./src/content/notes"));
@@ -30,6 +31,7 @@ export function createContentService(assets: ClientAssets): ContentService {
 			signal?.throwIfAborted();
 			return {
 				assets,
+				contactSiteKey,
 				copyrightYear: Number(
 					new Intl.DateTimeFormat("en-AU", {
 						timeZone: config.profile.timeZone,
@@ -92,7 +94,7 @@ export function createContentService(assets: ClientAssets): ContentService {
 		},
 		async contact(signal) {
 			signal?.throwIfAborted();
-			return { siteKey: Bun.env.TURNSTILE_SITE_KEY?.trim() ?? "" };
+			return { siteKey: contactSiteKey };
 		},
 	};
 }
