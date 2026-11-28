@@ -26,7 +26,7 @@ const config = {
 	},
 	profile: {
 		name: "Snibbi",
-		avatar: { url: "https://github.com/cooperhines.png?size=256" },
+		avatar: { url: "https://avatars.githubusercontent.com/u/171694472?v=4" },
 		role: "Hobby Software Developer",
 		location: "Australia",
 		timeZone: "Australia/Sydney",
