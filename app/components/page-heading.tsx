@@ -39,7 +39,7 @@ export function PageHeading({
 				{title}
 			</LinkableHeading>
 			{description ? (
-				<p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground min-[801px]:mx-0">
+				<p className="mx-auto mt-6 max-w-[65ch] text-base leading-relaxed text-pretty text-muted-foreground min-[801px]:mx-0">
 					{description}
 				</p>
 			) : null}

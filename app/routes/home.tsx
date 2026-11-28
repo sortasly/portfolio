@@ -67,7 +67,7 @@ export default function Home() {
 					>
 						Hey, I&apos;m {config.profile.name}.
 					</LinkableHeading>
-					<p className="mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground">
+					<p className="mt-5 max-w-[60ch] text-pretty text-lg leading-8 text-muted-foreground">
 						{config.profile.bio}
 					</p>
 					<div className="mt-8 flex w-full flex-wrap justify-center gap-3 min-[801px]:justify-start">
