@@ -54,6 +54,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Reddit",
+					url: "https://www.reddit.com/user/sortasly/",
+					icon: {
+						url: "https://www.redditstatic.com/shreddit/assets/favicon/128x128.png",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
