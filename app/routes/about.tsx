@@ -7,6 +7,8 @@ import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { SiteAvatar } from "../components/site-avatar";
 import { SocialLinks } from "../components/social-links";
+import { TechnologyIcon } from "../components/technology-badge";
+import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import type { aboutLoader } from "../lib/content-context";
@@ -39,6 +41,7 @@ const profileDetails = [
 	{ label: "Age", value: config.profile.age },
 ];
 
+const experience = config.about.experience;
 const profileUrl = new URL("/about", config.site.url).href;
 const profileSchema = {
 	"@context": "https://schema.org",
@@ -58,6 +61,15 @@ const profileSchema = {
 	},
 };
 const profileJson = JSON.stringify(profileSchema).replaceAll("<", "\\u003c");
+
+const toolkit = Array.from(
+	new Map(
+		[...config.uses.languages, ...config.uses.development].map((tool) => [
+			tool.name,
+			tool,
+		]),
+	).values(),
+);
 
 export default function About() {
 	const loaderData = useLoaderData<typeof aboutLoader>();
@@ -201,6 +213,62 @@ export default function About() {
 								</li>
 							))}
 						</ol>
+					</section>
+
+					<section
+						id="toolkit"
+						aria-labelledby="toolkit-title"
+						className="flex scroll-mt-[var(--anchor-offset)] flex-col gap-6 border-t pt-10"
+					>
+						<div className="flex flex-wrap items-center justify-center gap-3 min-[801px]:justify-between">
+							<LinkableHeading
+								anchorId="toolkit"
+								label="My toolkit"
+								id="toolkit-title"
+								className="text-2xl font-semibold tracking-tight"
+							>
+								My toolkit.
+							</LinkableHeading>
+							{experience && (
+								<Badge variant="outline" className="font-normal">
+									{experience} building
+								</Badge>
+							)}
+						</div>
+						<p className="text-sm leading-6 text-muted-foreground">
+							The languages and tools I reach for.
+						</p>
+						<ul
+							aria-label="My toolkit"
+							className="flex flex-wrap justify-center gap-2 min-[801px]:justify-start"
+						>
+							{toolkit.map((tool) => (
+								<li key={tool.name}>
+									<Badge
+										variant="outline"
+										className="h-auto min-h-10 gap-2 px-3 py-2 font-normal"
+									>
+										<TechnologyIcon
+											name={tool.name}
+											image={tool.icon}
+											className="size-4 shrink-0 object-contain"
+										/>
+										{tool.name}
+									</Badge>
+								</li>
+							))}
+						</ul>
+						<Link
+							to="/uses"
+							viewTransition
+							className={cn(
+								buttonVariants({ variant: "outline", size: "sm" }),
+								"h-auto min-h-11 max-w-full self-center whitespace-normal text-center transition-none min-[801px]:self-start",
+							)}
+						>
+							All my tools &amp; setup
+							<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+						</Link>
 					</section>
 
 					<div className="flex flex-col items-center gap-5 border-t pt-10 min-[801px]:flex-row min-[801px]:justify-between">
