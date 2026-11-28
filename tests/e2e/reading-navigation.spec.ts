@@ -16,7 +16,7 @@ type ReadingPage = {
 };
 
 const uses: ReadingPage = {
-	path: "/uses",
+	path: "/tools",
 	navigation: "What I use",
 	first: { id: "languages", label: "Languages" },
 	middle: { id: "development", label: "Development tools" },
@@ -425,12 +425,12 @@ test("keyboard route changes focus main while heading links and history retain t
 		exact: true,
 	});
 	const usesLink = mainNavigation.getByRole("link", {
-		name: "Uses",
+		name: "Tools",
 		exact: true,
 	});
 	await usesLink.focus();
 	await page.keyboard.press("Enter");
-	await expect(page).toHaveURL("/uses");
+	await expect(page).toHaveURL("/tools");
 	const main = page.getByRole("main");
 	await expect(main).toBeFocused();
 	await expect(usesLink).toHaveAttribute("aria-current", "page");

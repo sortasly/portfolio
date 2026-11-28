@@ -156,13 +156,13 @@ function SpecificationSection({
 	);
 }
 
-export default function Uses() {
+export default function Tools() {
 	return (
 		<>
 			<PageMeta
-				title="Uses"
+				title="Tools"
 				description={config.uses.description}
-				path="/uses"
+				path="/tools"
 			/>
 			<div className="flex flex-col gap-12 min-[801px]:gap-14">
 				<PageHeading

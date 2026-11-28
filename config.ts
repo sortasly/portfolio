@@ -195,9 +195,29 @@ const config = {
 				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/postgresql/postgresql-original.svg" },
 			},
 			{
+				name: "Redis",
+				description: "An in-memory store for caching and other fast lookups.",
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/redis/redis-original.svg" },
+			},
+			{
 				name: "Drizzle ORM",
 				description: "Type-safe database queries in TypeScript.",
 				icon: { url: "https://orm.drizzle.team/favicon.ico" },
+			},
+			{
+				name: "Elysia",
+				description: "A TypeScript framework for building APIs with Bun.",
+				icon: { url: "https://elysiajs.com/assets/elysia.svg" },
+			},
+			{
+				name: "Next.js",
+				description: "A React framework for building web apps.",
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/nextjs/nextjs-original.svg" },
+			},
+			{
+				name: "Tailwind CSS",
+				description: "Utility classes for styling web interfaces.",
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/tailwindcss/tailwindcss-original.svg" },
 			},
 		],
 		infrastructure: [
@@ -265,6 +285,11 @@ const config = {
 				icon: {
 					url: "https://images.ctfassets.net/j22is2dtoxu1/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE/209767a24aba5afae73781e7133a21ea/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE.png?fm=webp&q=80&w=134",
 				},
+			},
+			{
+				name: "OpenCode",
+				description: "A terminal-based coding agent.",
+				icon: { url: "https://opencode.ai/brand/files/opencode-logo-light.svg" },
 			},
 			{
 				name: "Google Antigravity",

@@ -8,7 +8,7 @@ import {
 const navigation = [
 	{ label: "Home", path: "/" },
 	{ label: "About", path: "/about" },
-	{ label: "Uses", path: "/uses" },
+	{ label: "Tools", path: "/tools" },
 	{ label: "Projects", path: "/projects" },
 	{ label: "Notes", path: "/notes" },
 	{ label: "Contact", path: "/contact" },
@@ -17,7 +17,7 @@ const navigation = [
 const corePages = [
 	{ path: "/", title: /Cooper/i },
 	{ path: "/about", title: /^Cooper \| About$/i },
-	{ path: "/uses", title: /^Cooper \| Uses$/i },
+	{ path: "/tools", title: /^Cooper \| Tools$/i },
 	{ path: "/projects", title: /^Cooper \| Projects$/i },
 	{ path: "/projects/keyzori", title: /^Cooper \| Keyzori$/i },
 	{ path: "/projects/bamu", title: /^Cooper \| Bamu$/i },
@@ -116,7 +116,7 @@ test("main navigation follows real links and supports browser history", async ({
 	}
 
 	// Check Contact's destination above without loading its live verification.
-	for (const label of ["About", "Uses", "Projects", "Notes", "Home"]) {
+	for (const label of ["About", "Tools", "Projects", "Notes", "Home"]) {
 		const destination = navigation.find((entry) => entry.label === label);
 		if (!destination) throw new Error(`Unknown navigation item: ${label}`);
 		await test.step(`Navigate to ${label}`, async () => {
@@ -135,7 +135,7 @@ test("main navigation follows real links and supports browser history", async ({
 const navigation = [
 	{ label: "Home", path: "/" },
 	{ label: "About", path: "/about" },
-	{ label: "Uses", path: "/uses" },
+	{ label: "Tools", path: "/tools" },
 	{ label: "Projects", path: "/projects" },
 	{ label: "Notes", path: "/notes" },
 	{ label: "Contact", path: "/contact" },
@@ -144,7 +144,7 @@ const navigation = [
 const corePages = [
 	{ path: "/", title: /Cooper/i },
 	{ path: "/about", title: /^Cooper \| About$/i },
-	{ path: "/uses", title: /^Cooper \| Uses$/i },
+	{ path: "/tools", title: /^Cooper \| Tools$/i },
 	{ path: "/projects", title: /^Cooper \| Projects$/i },
 	{ path: "/projects/keyzori", title: /^Cooper \| Keyzori$/i },
 	{ path: "/projects/bamu", title: /^Cooper \| Bamu$/i },
@@ -243,7 +243,7 @@ test("main navigation follows real links and supports browser history", async ({
 	}
 
 	// Check Contact's destination above without loading its live verification.
-	for (const label of ["About", "Uses", "Projects", "Notes", "Home"]) {
+	for (const label of ["About", "Tools", "Projects", "Notes", "Home"]) {
 		const destination = navigation.find((entry) => entry.label === label);
 		if (!destination) throw new Error(`Unknown navigation item: ${label}`);
 		await test.step(`Navigate to ${label}`, async () => {
@@ -304,7 +304,7 @@ test("project cards open their write-ups and return to the project list", async 
 const navigation = [
 	{ label: "Home", path: "/" },
 	{ label: "About", path: "/about" },
-	{ label: "Uses", path: "/uses" },
+	{ label: "Tools", path: "/tools" },
 	{ label: "Projects", path: "/projects" },
 	{ label: "Notes", path: "/notes" },
 	{ label: "Contact", path: "/contact" },
@@ -313,7 +313,7 @@ const navigation = [
 const corePages = [
 	{ path: "/", title: /Cooper/i },
 	{ path: "/about", title: /^Cooper \| About$/i },
-	{ path: "/uses", title: /^Cooper \| Uses$/i },
+	{ path: "/tools", title: /^Cooper \| Tools$/i },
 	{ path: "/projects", title: /^Cooper \| Projects$/i },
 	{ path: "/projects/keyzori", title: /^Cooper \| Keyzori$/i },
 	{ path: "/projects/bamu", title: /^Cooper \| Bamu$/i },
@@ -412,7 +412,7 @@ test("main navigation follows real links and supports browser history", async ({
 	}
 
 	// Check Contact's destination above without loading its live verification.
-	for (const label of ["About", "Uses", "Projects", "Notes", "Home"]) {
+	for (const label of ["About", "Tools", "Projects", "Notes", "Home"]) {
 		const destination = navigation.find((entry) => entry.label === label);
 		if (!destination) throw new Error(`Unknown navigation item: ${label}`);
 		await test.step(`Navigate to ${label}`, async () => {
@@ -431,7 +431,7 @@ test("main navigation follows real links and supports browser history", async ({
 const navigation = [
 	{ label: "Home", path: "/" },
 	{ label: "About", path: "/about" },
-	{ label: "Uses", path: "/uses" },
+	{ label: "Tools", path: "/tools" },
 	{ label: "Projects", path: "/projects" },
 	{ label: "Notes", path: "/notes" },
 	{ label: "Contact", path: "/contact" },
@@ -440,7 +440,7 @@ const navigation = [
 const corePages = [
 	{ path: "/", title: /Cooper/i },
 	{ path: "/about", title: /^Cooper \| About$/i },
-	{ path: "/uses", title: /^Cooper \| Uses$/i },
+	{ path: "/tools", title: /^Cooper \| Tools$/i },
 	{ path: "/projects", title: /^Cooper \| Projects$/i },
 	{ path: "/projects/keyzori", title: /^Cooper \| Keyzori$/i },
 	{ path: "/projects/bamu", title: /^Cooper \| Bamu$/i },
@@ -539,7 +539,7 @@ test("main navigation follows real links and supports browser history", async ({
 	}
 
 	// Check Contact's destination above without loading its live verification.
-	for (const label of ["About", "Uses", "Projects", "Notes", "Home"]) {
+	for (const label of ["About", "Tools", "Projects", "Notes", "Home"]) {
 		const destination = navigation.find((entry) => entry.label === label);
 		if (!destination) throw new Error(`Unknown navigation item: ${label}`);
 		await test.step(`Navigate to ${label}`, async () => {

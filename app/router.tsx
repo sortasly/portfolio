@@ -1,4 +1,4 @@
-import { data, type RouteObject } from "react-router";
+import { data, redirect, type RouteObject } from "react-router";
 import {
 	aboutLoader,
 	noteLoader,
@@ -16,7 +16,7 @@ import Note from "./routes/note";
 import Notes from "./routes/notes";
 import Project from "./routes/project";
 import Projects from "./routes/projects";
-import Uses from "./routes/uses";
+import Tools from "./routes/tools";
 
 export function createRoutes(
 	notesIndexLoader: NonNullable<RouteObject["loader"]> = notesLoader,
@@ -37,7 +37,13 @@ export function createRoutes(
 					Component: About,
 					loader: aboutLoader,
 				},
-				{ id: "uses", path: "uses", Component: Uses },
+				{ id: "tools", path: "tools", Component: Tools },
+				{
+					id: "uses-redirect",
+					path: "uses",
+					loader: ({ request }) =>
+						redirect(`/tools${new URL(request.url).search}`, 308),
+				},
 				{
 					id: "projects",
 					path: "projects",

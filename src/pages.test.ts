@@ -25,7 +25,7 @@ const origin = server.url.origin;
 const paths = [
 	"/",
 	"/about",
-	"/uses",
+	"/tools",
 	"/projects",
 	...config.projects.list.map((project) => `/projects/${project.slug}`),
 	"/notes",
