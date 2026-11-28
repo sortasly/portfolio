@@ -346,3 +346,22 @@
 		}
 	}
 }
+
+/* Keep native disclosure behaviour when intrinsic-size animation is unavailable. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+	@media (prefers-reduced-motion: no-preference) {
+		[data-tool-disclosure]::details-content {
+			interpolate-size: allow-keywords;
+			block-size: 0;
+			overflow: clip;
+			opacity: 0;
+			transition: block-size 240ms cubic-bezier(0.2, 0.65, 0.3, 1),
+				opacity 180ms ease-out, content-visibility 240ms allow-discrete;
+		}
+
+		[data-tool-disclosure][open]::details-content {
+			block-size: auto;
+			opacity: 1;
+		}
+	}
+}
