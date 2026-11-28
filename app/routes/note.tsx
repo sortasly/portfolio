@@ -24,7 +24,7 @@ export default function Note() {
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">
 			<PageMeta
-				title={`${note.title} — ${config.profile.name}`}
+				title={note.title}
 				description={note.description}
 				path={`/notes/${note.slug}`}
 			/>

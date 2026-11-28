@@ -18,7 +18,7 @@ export default function Contact() {
 	return (
 		<div className="flex flex-col gap-12">
 			<PageMeta
-				title={`Contact — ${config.profile.name}`}
+				title="Contact"
 				description={config.contact.subtitle}
 				path="/contact"
 			/>

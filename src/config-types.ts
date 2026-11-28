@@ -36,6 +36,11 @@ export interface Specification {
 	value: string;
 }
 
+export interface SpecificationGroup {
+	title: string;
+	items: Specification[];
+}
+
 export interface SiteConfig {
 	site: {
 		title: string;
@@ -83,7 +88,7 @@ export interface SiteConfig {
 		languages: Tool[];
 		development: Tool[];
 		infrastructure: Tool[];
-		pc: Specification[];
+		pc: SpecificationGroup[];
 		software: Tool[];
 	};
 	contact: {
