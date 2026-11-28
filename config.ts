@@ -82,6 +82,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Spotify",
+					url: "https://open.spotify.com/user/mirrage0",
+					icon: {
+						url: "https://storage.googleapis.com/pr-newsroom-wp/1/2023/05/Spotify_Primary_Logo_RGB_Green.png",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
