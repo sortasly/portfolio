@@ -121,6 +121,11 @@ const config = {
 		],
 		development: [
 			{
+				name: "Git",
+				description: "Version control for my projects. Git logo by Jason Long, CC BY 3.0.",
+				icon: { url: "https://git-scm.com/images/logos/downloads/Git-Icon-1788C.svg" },
+			},
+			{
 				name: "Bun",
 				description: "A runtime and toolkit for JavaScript and TypeScript.",
 				icon: { url: "" },
