@@ -5,6 +5,8 @@ import { ConfigIcon } from "./config-icon";
 import { buttonVariants } from "./ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
+const SOCIAL_COLUMNS = 4;
+
 export function SocialLinks({
 	className,
 	iconGrid = false,
@@ -12,16 +14,20 @@ export function SocialLinks({
 	className?: string;
 	iconGrid?: boolean;
 }) {
+	const links = config.profile.socials.links;
+	const remaining = links.length % SOCIAL_COLUMNS;
+	const partialRowStart = links.length - remaining;
+
 	return (
 		<div
 			className={cn(
 				iconGrid
-					? "grid w-full max-w-52 grid-cols-4 justify-items-center gap-1.5"
+					? "grid w-full max-w-52 grid-cols-8 justify-items-center gap-y-1.5"
 					: "flex flex-wrap items-center justify-center gap-2",
 				className,
 			)}
 		>
-			{config.profile.socials.links.map((social) => {
+			{links.map((social, index) => {
 				const link = {
 					href: social.url,
 					target: "_blank",
@@ -30,7 +36,9 @@ export function SocialLinks({
 					className: buttonVariants({
 						variant: "outline",
 						size: iconGrid ? "icon-lg" : "default",
-						className: iconGrid ? "max-w-full" : "min-h-10 gap-2 px-3 text-sm",
+						className: iconGrid
+							? "col-span-2 max-w-full"
+							: "min-h-10 gap-2 px-3 text-sm",
 					}),
 				};
 				const icon = (
@@ -50,9 +58,19 @@ export function SocialLinks({
 					/>
 				);
 
+				// Each icon spans two tracks so odd-length rows can start between columns.
+				const columnStart =
+					remaining > 0 && index === partialRowStart
+						? SOCIAL_COLUMNS - remaining + 1
+						: undefined;
+
 				return iconGrid ? (
 					<Tooltip key={social.platform}>
-						<TooltipTrigger render={<a {...link} />}>{icon}</TooltipTrigger>
+						<TooltipTrigger
+							render={<a {...link} style={{ gridColumnStart: columnStart }} />}
+						>
+							{icon}
+						</TooltipTrigger>
 						<TooltipContent>{social.platform}</TooltipContent>
 					</Tooltip>
 				) : (
