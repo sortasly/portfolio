@@ -13,7 +13,6 @@ import {
 	useNavigate,
 	useNavigation,
 	useRouteLoaderData,
-	useViewTransitionState,
 } from "react-router";
 import config from "../../config";
 import type { rootLoader } from "../lib/content-context";
@@ -40,6 +39,27 @@ const legacy: Record<string, string> = {
 	"#community": "/contact",
 };
 
+type PageMotion = "in" | "out" | "plain";
+type RouteMotion = { pathname: string; mode: PageMotion };
+
+function routeOrder(pathname: string) {
+	const segment = pathname.split("/")[1] ?? "";
+	const topLevelPath = `/${segment}`;
+	const index = navigation.findIndex(({ to }) => to === topLevelPath);
+	const isDetail = pathname.replace(/\/$/, "") !== topLevelPath.replace(/\/$/, "");
+	return (index < 0 ? navigation.length : index) * 2 + (isDetail ? 1 : 0);
+}
+
+function isNoteArticle(pathname: string) {
+	return /^\/notes\/[^/]+\/?$/.test(pathname);
+}
+
+function motionBetween(from: string, to: string): PageMotion {
+	if (isNoteArticle(from) || isNoteArticle(to)) return "plain";
+	const difference = routeOrder(to) - routeOrder(from);
+	return difference > 0 || (difference === 0 && to > from) ? "in" : "out";
+}
+
 export function SiteShell({
 	children,
 	activeNavigation = true,
@@ -50,14 +70,18 @@ export function SiteShell({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const pending = useNavigation();
-	const aboutTransition = useViewTransitionState("/about");
-	const usesTransition = useViewTransitionState("/uses");
-	const pageMotion =
-		aboutTransition && usesTransition
-			? location.pathname === "/uses"
-				? "in"
-				: "out"
-			: undefined;
+	const [routeMotion, setRouteMotion] = useState<RouteMotion>({
+		pathname: location.pathname,
+		mode: "plain",
+	});
+	// Keep direction attached to the committed pathname for the entire snapshot.
+	// Router transition flags can change while the browser is still animating.
+	if (routeMotion.pathname !== location.pathname) {
+		setRouteMotion({
+			pathname: location.pathname,
+			mode: motionBetween(routeMotion.pathname, location.pathname),
+		});
+	}
 	const previousPath = useRef(location.pathname);
 	const [copiedLink, setCopiedLink] = useState<HTMLAnchorElement | null>(null);
 	useEffect(() => {
@@ -114,7 +138,7 @@ export function SiteShell({
 												<NavLink
 													to={to}
 													end={to === "/"}
-													viewTransition
+													viewTransition={location.pathname !== to}
 													aria-label={label}
 													aria-current={activeNavigation ? "page" : false}
 													className="flex size-11 items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground motion-reduce:transition-none min-[801px]:w-auto min-[801px]:px-3"
@@ -147,7 +171,8 @@ export function SiteShell({
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: Delegated native anchor clicks include keyboard activation. */}
 				<main
 					id="main"
-					data-page-motion={pageMotion}
+					data-page-motion={routeMotion.mode}
+					data-note-article={isNoteArticle(location.pathname) || undefined}
 					tabIndex={-1}
 					aria-busy={pending.state !== "idle"}
 					onClick={(event) => {
