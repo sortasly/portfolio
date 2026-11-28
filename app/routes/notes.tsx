@@ -66,6 +66,7 @@ export default function Notes() {
 				</div>
 				<Link
 					to="/projects"
+					viewTransition
 					className={cn(
 						buttonVariants({ variant: "outline" }),
 						"min-h-11 shrink-0 transition-none",
@@ -86,6 +87,7 @@ function NotesList({ notes }: { notes: NoteSummary[] }) {
 				<article key={note.slug} aria-labelledby={`note-${note.slug}`}>
 					<Link
 						to={`/notes/${note.slug}`}
+						viewTransition
 						className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
 					>
 						<Card

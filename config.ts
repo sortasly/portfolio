@@ -280,6 +280,7 @@ const config = {
 			"Have a project in mind, a question, or something you're building? I'd love to hear about it.",
 		website: "https://snibbi.cc",
 		discord: "cooperhines",
+		discordProfile: "https://discord.com/users/981755777754755122",
 		community: {
 			title: "A place to hang out.",
 			description:

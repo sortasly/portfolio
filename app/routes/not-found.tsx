@@ -23,6 +23,7 @@ export default function NotFound() {
 			/>
 			<Link
 				to="/"
+				viewTransition
 				className={cn(
 					buttonVariants({ variant: "outline" }),
 					"min-h-11 transition-none",

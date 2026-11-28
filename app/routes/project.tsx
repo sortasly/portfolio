@@ -24,6 +24,7 @@ export default function Project() {
 			<div className="flex flex-col gap-6 text-center min-[801px]:text-left">
 				<Link
 					to="/projects"
+					viewTransition
 					className={cn(
 						buttonVariants({ variant: "ghost" }),
 						"min-h-11 self-center transition-none min-[801px]:self-start",

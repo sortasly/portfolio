@@ -74,6 +74,7 @@ export function ProjectCard({
 				<CardContent className="flex h-full flex-col p-0">
 					<Link
 						to={path}
+						viewTransition
 						aria-label={`Read about ${project.title}`}
 						className="block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
 					>
@@ -111,6 +112,7 @@ export function ProjectCard({
 							>
 								<Link
 									to={path}
+									viewTransition
 									className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-card"
 								>
 									{project.title}
@@ -142,6 +144,7 @@ export function ProjectCard({
 							<div className="mt-auto flex justify-center min-[801px]:justify-start">
 								<Link
 									to={path}
+									viewTransition
 									className={cn(
 										buttonVariants({ variant: "ghost" }),
 										"h-auto min-h-11 max-w-full whitespace-normal text-center transition-none",
