@@ -1,9 +1,11 @@
-import type { Project } from "../../config";
+import type { LoaderFunctionArgs } from "react-router";
+import config from "../../config";
 import type {
-	ClientAssets,
+	BootstrapData,
 	ContentService,
 	Note,
 	NoteSummary,
+	NotesIndexData,
 	ProjectContent,
 } from "./content-context";
 
@@ -32,12 +34,11 @@ async function getDetail<T>(
 }
 
 export const contentClient: ContentService = {
-	bootstrap: (signal) =>
-		get<{ assets: ClientAssets; copyrightYear: number }>(
-			"/api/content/bootstrap",
-			signal,
-		),
-	projects: (signal) => get<Project[]>("/api/content/projects", signal),
+	bootstrap: (signal) => get<BootstrapData>("/api/content/bootstrap", signal),
+	async projects(signal) {
+		signal?.throwIfAborted();
+		return config.projects.list;
+	},
 	project: (slug, signal) =>
 		getDetail<ProjectContent>(
 			`/api/content/projects/${encodeURIComponent(slug)}`,
@@ -48,3 +49,12 @@ export const contentClient: ContentService = {
 		getDetail<Note>(`/api/content/notes/${encodeURIComponent(slug)}`, signal),
 	contact: (signal) => get<{ siteKey: string }>("/api/content/contact", signal),
 };
+
+export function browserNotesLoader({
+	request,
+}: LoaderFunctionArgs): NotesIndexData {
+	const notes = contentClient.notes(request.signal);
+	// React may never mount the boundary if navigation is abandoned.
+	void notes.catch(() => {});
+	return { notes };
+}
