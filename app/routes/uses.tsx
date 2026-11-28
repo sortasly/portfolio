@@ -13,8 +13,8 @@ import { cn } from "../lib/utils";
 const contents = [
 	{ id: "languages", label: "Languages" },
 	{ id: "development", label: "Development tools" },
-	{ id: "infrastructure", label: "Infrastructure" },
 	{ id: "pc", label: "My PC & hardware" },
+	{ id: "infrastructure", label: "Infrastructure" },
 	{ id: "software", label: "Software" },
 ];
 
@@ -140,18 +140,7 @@ function SpecificationSection({
 										{item.label}
 									</dt>
 									<dd className="min-w-0 wrap-break-word text-sm font-medium min-[801px]:text-right">
-										{item.icon ? (
-											<span className="inline-flex max-w-full items-center gap-2 align-middle">
-												<TechnologyIcon
-													name={item.value}
-													image={item.icon}
-													className="size-5 shrink-0"
-												/>
-												{item.value}
-											</span>
-										) : (
-											item.value
-										)}
+										{item.value}
 									</dd>
 								</div>
 							))}
@@ -210,18 +199,17 @@ export default function Uses() {
 							tools={config.uses.development}
 						/>
 						<SpecificationSection
-							id="infrastructure"
-							title="Infrastructure."
-							description="The systems and hardware behind the scenes."
-							items={config.uses.infrastructure}
-							emptyMessage="Infrastructure specifications haven't been added yet."
-						/>
-						<SpecificationSection
 							id="pc"
 							title="My PC & hardware."
 							description="The machine, peripherals, and setup at my desk."
 							items={config.uses.pc}
 							emptyMessage="PC and hardware specifications haven't been added yet."
+						/>
+						<ToolSection
+							id="infrastructure"
+							title="Infrastructure."
+							description="Where I host and deliver my sites and services."
+							tools={config.uses.infrastructure}
 						/>
 						<ToolSection
 							id="software"

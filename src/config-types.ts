@@ -33,7 +33,6 @@ export interface Tool {
 export interface Specification {
 	label: string;
 	value: string;
-	icon?: ImageSource;
 }
 
 export interface SiteConfig {
@@ -82,7 +81,7 @@ export interface SiteConfig {
 		description: string;
 		languages: Tool[];
 		development: Tool[];
-		infrastructure: Specification[];
+		infrastructure: Tool[];
 		pc: Specification[];
 		software: Tool[];
 	};
