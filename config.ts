@@ -137,10 +137,14 @@ const config = {
 			},
 		],
 		infrastructure: [
-			{ label: "Cloud hosting", value: "Railway" },
 			{
-				label: "DNS and CDN",
-				value: "Cloudflare",
+				name: "Railway",
+				description: "Where I deploy and host my apps.",
+				icon: { url: "https://railway.com/favicon-96x96.png" },
+			},
+			{
+				name: "Cloudflare",
+				description: "DNS and CDN for my sites.",
 				icon: { url: "https://developers.cloudflare.com/favicon.png" },
 			},
 		],
