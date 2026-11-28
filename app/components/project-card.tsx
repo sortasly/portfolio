@@ -67,7 +67,10 @@ export function ProjectCard({
 
 	return (
 		<article aria-labelledby={titleId} className="min-w-0">
-			<Card className="h-full gap-0 overflow-hidden border py-0 shadow-none ring-0 transition-[border-color,box-shadow] duration-200 hover:border-foreground/25 hover:shadow-md motion-reduce:transition-none">
+			<Card
+				data-motion-lift
+				className="h-full gap-0 overflow-hidden border py-0 shadow-none ring-0 hover:border-foreground/25 hover:shadow-md"
+			>
 				<CardContent className="flex h-full flex-col p-0">
 					<Link
 						to={path}

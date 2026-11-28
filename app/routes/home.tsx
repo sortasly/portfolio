@@ -50,6 +50,7 @@ export default function Home() {
 			<div className="flex flex-col gap-12 min-[801px]:gap-16">
 				<section
 					aria-labelledby="home-title"
+					data-motion-enter
 					className="flex flex-col items-center text-center min-[801px]:items-start min-[801px]:text-left"
 				>
 					<div className="inline-flex max-w-full items-center gap-3 rounded-full border bg-card px-3 py-2 text-sm text-muted-foreground">
@@ -68,13 +69,18 @@ export default function Home() {
 					<div className="mt-8 flex w-full flex-wrap justify-center gap-3 min-[801px]:justify-start">
 						<Link
 							to="/projects"
+							data-motion-action
 							className={cn(
 								buttonVariants({ variant: "default" }),
 								"h-auto min-h-11 max-w-full whitespace-normal text-center transition-none",
 							)}
 						>
 							Explore my projects
-							<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+							<ArrowRight
+								data-motion-arrow
+								aria-hidden="true"
+								className="size-4 shrink-0"
+							/>
 						</Link>
 						<Link
 							to="/about"
@@ -94,9 +100,13 @@ export default function Home() {
 							<li key={destination.to} className="min-w-0">
 								<Link
 									to={destination.to}
+									data-motion-action
 									className="block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
 								>
-									<Card className="h-full py-0 shadow-none transition-none hover:border-foreground/25 hover:bg-accent/50">
+									<Card
+										data-motion-lift
+										className="h-full py-0 shadow-none hover:border-foreground/25 hover:bg-accent/50"
+									>
 										<CardContent className="flex h-full flex-col items-center gap-4 p-6 text-center min-[801px]:items-start min-[801px]:text-left">
 											<span className="inline-flex size-11 items-center justify-center rounded-lg border bg-background">
 												<destination.icon
@@ -115,6 +125,7 @@ export default function Home() {
 											<span className="mt-auto inline-flex items-center justify-center gap-2 pt-3 text-sm font-medium min-[801px]:justify-start">
 												{destination.label}
 												<ArrowRight
+													data-motion-arrow
 													aria-hidden="true"
 													className="size-4 shrink-0"
 												/>

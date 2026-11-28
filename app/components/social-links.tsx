@@ -33,6 +33,7 @@ export function SocialLinks({
 					target: "_blank",
 					rel: "noopener noreferrer",
 					"aria-label": `${social.platform} (opens in a new tab)`,
+					"data-motion-lift": iconGrid || undefined,
 					className: buttonVariants({
 						variant: "outline",
 						size: iconGrid ? "icon-lg" : "default",
