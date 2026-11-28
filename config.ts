@@ -26,7 +26,7 @@ const config = {
 	},
 	profile: {
 		name: "Snibbi",
-		avatar: { url: "https://github.com/lilsnibbi.png?size=256" },
+		avatar: { url: "https://github.com/cooperhines.png?size=256" },
 		role: "Hobby Software Developer",
 		location: "Australia",
 		timeZone: "Australia/Sydney",
@@ -38,7 +38,7 @@ const config = {
 			links: [
 				{
 					platform: "GitHub",
-					url: "https://github.com/lilsnibbi",
+					url: "https://github.com/cooperhines",
 					icon: { url: "" },
 				},
 				{
