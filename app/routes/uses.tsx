@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { Link } from "react-router";
-import config, { type Specification, type Tool } from "../../config";
+import config, { type SpecificationGroup, type Tool } from "../../config";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ReadingRail } from "../components/reading-rail";
@@ -103,13 +103,13 @@ function SpecificationSection({
 	id,
 	title,
 	description,
-	items,
+	groups,
 	emptyMessage,
 }: {
 	id: string;
 	title: string;
 	description: string;
-	items: Specification[];
+	groups: SpecificationGroup[];
 	emptyMessage: string;
 }) {
 	return (
@@ -127,31 +127,29 @@ function SpecificationSection({
 				</h2>
 				<p className="text-sm leading-6 text-muted-foreground">{description}</p>
 			</div>
-			<Card className="py-0 shadow-none">
-				<CardContent className="p-5 min-[801px]:p-6">
-					{items.length > 0 ? (
-						<dl className="divide-y">
-							{items.map((item) => (
-								<div
-									key={item.label}
-									className="flex flex-col items-center gap-1 py-4 text-center first:pt-0 last:pb-0 min-[801px]:grid min-[801px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] min-[801px]:items-start min-[801px]:gap-6"
-								>
-									<dt className="text-sm text-muted-foreground min-[801px]:text-left">
-										{item.label}
-									</dt>
-									<dd className="min-w-0 wrap-break-word text-sm font-medium min-[801px]:text-right">
-										{item.value}
-									</dd>
-								</div>
-							))}
-						</dl>
-					) : (
-						<p className="text-center text-sm leading-6 text-muted-foreground min-[801px]:text-left">
-							{emptyMessage}
-						</p>
-					)}
-				</CardContent>
-			</Card>
+			{groups.length > 0 ? (
+				<div className="@container">
+					<div className="grid gap-3 @[34rem]:grid-cols-3">
+						{groups.map((group) => (
+							<Card key={group.title} className="min-w-0 py-0 shadow-none">
+								<CardContent className="space-y-3 p-4">
+									<h3 className="text-sm font-semibold">{group.title}</h3>
+									<dl className="space-y-3 border-t pt-3">
+										{group.items.map((item) => (
+											<div key={item.label} className="space-y-1">
+												<dt className="text-xs text-muted-foreground">{item.label}</dt>
+												<dd className="wrap-break-word text-sm font-medium">{item.value}</dd>
+											</div>
+										))}
+									</dl>
+								</CardContent>
+							</Card>
+						))}
+					</div>
+				</div>
+			) : (
+				<p className="text-sm leading-6 text-muted-foreground">{emptyMessage}</p>
+			)}
 		</section>
 	);
 }
@@ -160,7 +158,7 @@ export default function Uses() {
 	return (
 		<>
 			<PageMeta
-				title={`Uses — ${config.profile.name}`}
+				title="Uses"
 				description={config.uses.description}
 				path="/uses"
 			/>
@@ -202,7 +200,7 @@ export default function Uses() {
 							id="pc"
 							title="My PC & hardware."
 							description="The machine, peripherals, and setup at my desk."
-							items={config.uses.pc}
+							groups={config.uses.pc}
 							emptyMessage="PC and hardware specifications haven't been added yet."
 						/>
 						<ToolSection

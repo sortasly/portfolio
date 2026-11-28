@@ -14,7 +14,7 @@ export default function Projects() {
 	return (
 		<div className="flex flex-col gap-12">
 			<PageMeta
-				title={`Projects — ${config.profile.name}`}
+				title="Projects"
 				description={config.projects.subtitle}
 				path="/projects"
 			/>

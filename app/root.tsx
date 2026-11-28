@@ -80,7 +80,7 @@ export function ErrorBoundary() {
 		<Document assets={rootData?.assets}>
 			<SiteShell activeNavigation={false}>
 				<PageMeta
-					title={`${title} — ${config.profile.name}`}
+					title={title}
 					description={description}
 					path={location.pathname}
 					noIndex

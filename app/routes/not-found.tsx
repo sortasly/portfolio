@@ -1,6 +1,5 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useLocation } from "react-router";
-import config from "../../config";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { buttonVariants } from "../components/ui/button";
@@ -11,7 +10,7 @@ export default function NotFound() {
 	return (
 		<div className="py-16 text-center min-[801px]:text-left">
 			<PageMeta
-				title={`Page not found — ${config.profile.name}`}
+				title="Page not found"
 				description="This page could not be found."
 				path={pathname}
 				noIndex

@@ -1,6 +1,5 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
-import config from "../../config";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ProjectBanner } from "../components/project-banner";
@@ -20,7 +19,7 @@ export default function Project() {
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">
 			<PageMeta
-				title={`${project.title} — ${config.profile.name}`}
+				title={project.title}
 				description={project.description}
 				path={`/projects/${project.slug}`}
 			/>

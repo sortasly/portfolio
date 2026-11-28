@@ -64,7 +64,7 @@ export default function About() {
 	return (
 		<>
 			<PageMeta
-				title={`About — ${config.profile.name}`}
+				title="About"
 				description={config.about.lead}
 				path="/about"
 			/>

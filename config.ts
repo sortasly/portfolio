@@ -6,6 +6,7 @@ export type {
 	SiteConfig,
 	SocialLink,
 	Specification,
+	SpecificationGroup,
 	Tool,
 } from "./src/config-types";
 
@@ -44,7 +45,9 @@ const config = {
 				{
 					platform: "Discord",
 					url: "https://discord.gg/snibbi",
-					icon: { url: "" },
+					icon: {
+						url: "https://storage.rainbrand.com/storage/v1/object/public/public-assets/brand-guidelines/discord/discord-icon-3.svg",
+					},
 				},
 				{
 					platform: "Twitch",
@@ -127,12 +130,12 @@ const config = {
 			{
 				name: "JavaScript",
 				description: "One of the languages I build with.",
-				icon: { url: "" },
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/javascript/javascript-original.svg" },
 			},
 			{
 				name: "TypeScript",
 				description: "My go-to for backend systems and developer tools.",
-				icon: { url: "" },
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/typescript/typescript-original.svg" },
 			},
 		],
 		development: [
@@ -149,12 +152,17 @@ const config = {
 			{
 				name: "Docker",
 				description: "Containers for applications and services.",
-				icon: { url: "" },
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/docker/docker-original.svg" },
 			},
 			{
 				name: "PostgreSQL",
 				description: "Relational data storage for the things I build.",
-				icon: { url: "" },
+				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/postgresql/postgresql-original.svg" },
+			},
+			{
+				name: "Drizzle ORM",
+				description: "Type-safe database queries in TypeScript.",
+				icon: { url: "https://orm.drizzle.team/favicon.ico" },
 			},
 		],
 		infrastructure: [
@@ -170,13 +178,28 @@ const config = {
 			},
 		],
 		pc: [
-			{ label: "Laptop", value: "Acer Nitro V 15 (ANV15-51)" },
-			{ label: "CPU", value: "Intel Core i7-13620H" },
-			{ label: "GPU", value: "NVIDIA GeForce RTX 4060 Laptop GPU" },
-			{ label: "Memory", value: "32 GB DDR5" },
-			{ label: "Keyboard", value: "Attack Shark X68 Max" },
-			{ label: "Mouse", value: "Attack Shark X11 Ultra" },
-			{ label: "Headset", value: "RIG R8 (Xbox edition)" },
+			{
+				title: "Laptop & specs",
+				items: [
+					{ label: "Laptop", value: "Acer Nitro V 15 (ANV15-51)" },
+					{ label: "CPU", value: "Intel Core i7-13620H" },
+					{ label: "GPU", value: "NVIDIA GeForce RTX 4060 Laptop GPU" },
+					{ label: "Memory", value: "32 GB DDR5" },
+				],
+			},
+			{
+				title: "Keyboard & mouse",
+				items: [
+					{ label: "Keyboard", value: "Attack Shark X68 Max" },
+					{ label: "Mouse", value: "Attack Shark X11 Ultra" },
+				],
+			},
+			{
+				title: "Audio",
+				items: [
+					{ label: "Headset", value: "RIG R8 (Xbox edition)" },
+				],
+			},
 		],
 		software: [
 			{
@@ -198,7 +221,7 @@ const config = {
 				name: "Discord",
 				description: "Community, conversations, and keeping in touch.",
 				icon: {
-					url: "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg",
+					url: "https://storage.rainbrand.com/storage/v1/object/public/public-assets/brand-guidelines/discord/discord-icon-3.svg",
 				},
 			},
 			{
