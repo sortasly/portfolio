@@ -140,9 +140,9 @@ export function createContactHandler(
 	fetcher: typeof fetch = fetch,
 ) {
 	const origins = new Set(settings.origins);
-	const hosts = new Set(
-		settings.origins.map((origin) => new URL(origin).hostname),
-	);
+	// Keep the existing allowlist and accept the new public domain during cutover.
+	if (origins.has("https://lilsnibbi.dev")) origins.add("https://sortasly.com");
+	const hosts = new Set([...origins].map((origin) => new URL(origin).hostname));
 	return async (request: Request, peerIp: string) => {
 		if (!settings.secret || !settings.webhook || !origins.size) {
 			return reply(
