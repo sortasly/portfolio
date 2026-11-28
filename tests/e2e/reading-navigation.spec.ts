@@ -20,7 +20,7 @@ const uses: ReadingPage = {
 	navigation: "What I use",
 	first: { id: "languages", label: "Languages" },
 	middle: { id: "development", label: "Development tools" },
-	last: { id: "software", label: "Software" },
+	last: { id: "software", label: "Everyday software" },
 };
 const about: ReadingPage = {
 	path: "/about",
@@ -70,6 +70,13 @@ function contents(page: Page, route: ReadingPage) {
 	return page.getByRole("navigation", { name: route.navigation, exact: true });
 }
 
+function headingLink(page: Page, section: Section) {
+	return page.getByRole("link", {
+		name: `Copy link to ${section.label}`,
+		exact: true,
+	});
+}
+
 function readingRail(page: Page, route: ReadingPage) {
 	return page.locator("[data-reading-rail]").filter({
 		has: contents(page, route),
@@ -90,8 +97,12 @@ async function openReadingPage(page: Page, route: ReadingPage, hash = "") {
 	await expect(
 		page.getByRole("main").getByRole("heading", { level: 1 }),
 	).toBeVisible();
-	await expect(readingRail(page, route)).toHaveCount(1);
-	await expect(contents(page, route)).toBeVisible();
+	if (route === uses) {
+		await expect(contents(page, route)).toHaveCount(0);
+	} else {
+		await expect(readingRail(page, route)).toHaveCount(1);
+		await expect(contents(page, route)).toBeVisible();
+	}
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 }
 
@@ -213,17 +224,19 @@ async function expectPinned(
 async function expectAnchor(page: Page, route: ReadingPage, section: Section) {
 	await expect(page).toHaveURL(`${route.path}#${section.id}`);
 	const navigation = contents(page, route);
-	const link = navigation.getByRole("link", {
-		name: section.label,
-		exact: true,
-	});
+	const link =
+		route === uses
+			? headingLink(page, section)
+			: navigation.getByRole("link", { name: section.label, exact: true });
 	const href = await link.getAttribute("href");
 	if (!href) throw new Error("The section link needs a destination");
 	const destination = new URL(href, page.url());
 	expect(destination.pathname).toBe(route.path);
 	expect(destination.hash).toBe(`#${section.id}`);
-	await expect(link).toHaveAttribute("aria-current", "location");
-	await expect(navigation.locator('[aria-current="location"]')).toHaveCount(1);
+	if (route !== uses) {
+		await expect(link).toHaveAttribute("aria-current", "location");
+		await expect(navigation.locator('[aria-current="location"]')).toHaveCount(1);
+	}
 	const headerBottom = await siteHeader(page).evaluate(
 		(element) => element.getBoundingClientRect().bottom,
 	);
@@ -335,10 +348,10 @@ test("bottom-clamped anchors keep the selected section active", async ({
 	isMobile,
 }) => {
 	test.skip(isMobile, "Exercise the short-content desktop clamp.");
-	await openReadingPage(page, uses);
+	await openReadingPage(page, about);
 	const viewport = page.viewportSize();
 	if (!viewport) throw new Error("A viewport is required");
-	const height = await page.locator("#pc").evaluate((element) => {
+	const height = await page.locator(`#${about.middle.id}`).evaluate((element) => {
 		const top = element.getBoundingClientRect().top + window.scrollY;
 		const offset = Number.parseFloat(getComputedStyle(element).scrollMarginTop);
 		return Math.ceil(
@@ -346,16 +359,16 @@ test("bottom-clamped anchors keep the selected section active", async ({
 		);
 	});
 	await page.setViewportSize({ width: viewport.width, height });
-	const navigation = contents(page, uses);
-	const pc = { id: "pc", label: "My PC & hardware" };
-	await navigation.getByRole("link", { name: pc.label, exact: true }).click();
-	await expectAnchor(page, uses, pc);
+	const navigation = contents(page, about);
+	const middle = about.middle;
+	await navigation.getByRole("link", { name: middle.label, exact: true }).click();
+	await expectAnchor(page, about, middle);
 	await navigation
-		.getByRole("link", { name: uses.last.label, exact: true })
+		.getByRole("link", { name: about.last.label, exact: true })
 		.click();
-	await expectAnchor(page, uses, uses.last);
-	await navigation.getByRole("link", { name: pc.label, exact: true }).click();
-	await expectAnchor(page, uses, pc);
+	await expectAnchor(page, about, about.last);
+	await navigation.getByRole("link", { name: middle.label, exact: true }).click();
+	await expectAnchor(page, about, middle);
 });
 
 test.describe("smooth section scrolling", () => {
@@ -364,9 +377,9 @@ test.describe("smooth section scrolling", () => {
 	test("scrolls in one direction and keeps the requested item selected", async ({
 		page,
 	}) => {
-		await openReadingPage(page, uses);
-		const link = contents(page, uses).getByRole("link", {
-			name: uses.last.label,
+		await openReadingPage(page, about);
+		const link = contents(page, about).getByRole("link", {
+			name: about.last.label,
 			exact: true,
 		});
 		await link.click({ trial: true });
@@ -388,7 +401,7 @@ test.describe("smooth section scrolling", () => {
 									active:
 										document
 											.querySelector(
-												'nav[aria-label="What I use"] [aria-current="location"]',
+												'nav[aria-label="On this page"] [aria-current="location"]',
 											)
 											?.getAttribute("href") ?? null,
 								});
@@ -414,18 +427,18 @@ test.describe("smooth section scrolling", () => {
 						requestAnimationFrame(measure);
 					},
 				),
-			uses.last.id,
+			about.last.id,
 		);
 		await link.click();
 		const samples = await recording;
 		const selected = samples.findIndex((sample) =>
-			sample.active?.endsWith(`#${uses.last.id}`),
+			sample.active?.endsWith(`#${about.last.id}`),
 		);
 		expect(selected).toBeGreaterThanOrEqual(0);
 		expect(
 			samples
 				.slice(selected)
-				.every((sample) => sample.active?.endsWith(`#${uses.last.id}`)),
+				.every((sample) => sample.active?.endsWith(`#${about.last.id}`)),
 		).toBe(true);
 		expect(
 			new Set(samples.map((sample) => Math.round(sample.y))).size,
@@ -436,7 +449,7 @@ test.describe("smooth section scrolling", () => {
 			if (!current || !previous) throw new Error("Missing scroll sample");
 			expect(current.y).toBeGreaterThanOrEqual(previous.y - 1);
 		}
-		await expectAnchor(page, uses, uses.last);
+		await expectAnchor(page, about, about.last);
 	});
 });
 
@@ -491,74 +504,6 @@ test("rendered Markdown fragment links preserve pointer and keyboard history ent
 	}
 });
 
-test("Uses stays pinned through the reading column and keeps a short rail keyboard-scrollable", async ({
-	page,
-	isMobile,
-}) => {
-	test.skip(isMobile, "Sticky rails belong to the desktop layout.");
-	await openReadingPage(page, uses);
-	const rail = readingRail(page, uses);
-	const bounds = await stickyPositions(page, rail);
-	for (const position of bounds.positions) {
-		await expectPinned(page, rail, position, bounds.inset);
-	}
-
-	// A hash-only implementation would pass link clicks but fail ordinary reading.
-	const navigation = contents(page, uses);
-	const developmentScroll = await page
-		.locator(`#${uses.middle.id}`)
-		.evaluate(
-			(element) =>
-				element.getBoundingClientRect().top +
-				window.scrollY -
-				Number.parseFloat(getComputedStyle(element).scrollMarginBlockStart),
-		);
-	await scrollDocument(page, developmentScroll);
-	await expect(
-		navigation.getByRole("link", { name: uses.middle.label, exact: true }),
-	).toHaveAttribute("aria-current", "location");
-	await expect(page).toHaveURL(uses.path);
-	await scrollDocument(page, 0);
-	await expect(
-		navigation.getByRole("link", { name: uses.first.label, exact: true }),
-	).toHaveAttribute("aria-current", "location");
-
-	const viewport = page.viewportSize();
-	if (!viewport) throw new Error("This test requires a configured viewport");
-	const contentHeight = await rail.evaluate((element) => element.scrollHeight);
-	// Force real vertical overflow using the rail's content size, not a guessed
-	// laptop height or a fixed scroll distance.
-	await page.setViewportSize({
-		width: viewport.width,
-		height: Math.ceil(bounds.inset + contentHeight / 2),
-	});
-	const shortBounds = await stickyPositions(page, rail);
-	const pinnedScroll = await expectPinned(
-		page,
-		rail,
-		shortBounds.positions[0],
-		shortBounds.inset,
-	);
-	await expect
-		.poll(() =>
-			rail.evaluate((element) => element.scrollHeight - element.clientHeight),
-		)
-		.toBeGreaterThan(tolerance);
-	const links = contents(page, uses).getByRole("link");
-	await links.first().focus();
-	await expect(links.first()).toBeInViewport({ ratio: 1 });
-	const count = await links.count();
-	for (let index = 1; index < count; index++) {
-		await page.keyboard.press("Tab");
-		await expectVisibleKeyboardFocus(page, links.nth(index));
-	}
-	expect(await rail.evaluate((element) => element.scrollTop)).toBeGreaterThan(
-		0,
-	);
-	await expectScrollPosition(page, pinnedScroll);
-	await expectNoHorizontalOverflow(page);
-});
-
 test("About pins the profile and right navigation in the wide layout", async ({
 	page,
 	isMobile,
@@ -591,16 +536,19 @@ test("About pins the profile and right navigation in the wide layout", async ({
 });
 
 for (const route of [uses, about]) {
-	test(`${route.path} supports direct fragments, native TOC links, and fragment history`, async ({
+	test(`${route.path} supports direct fragments, section links, and fragment history`, async ({
 		page,
 	}) => {
 		await openReadingPage(page, route, `#${route.middle.id}`);
 		await expectAnchor(page, route, route.middle);
-		const navigation = contents(page, route);
-		const lastLink = navigation.getByRole("link", {
-			name: route.last.label,
-			exact: true,
-		});
+		const sectionLink = (section: Section) =>
+			route === uses
+				? headingLink(page, section)
+				: contents(page, route).getByRole("link", {
+						name: section.label,
+						exact: true,
+					});
+		const lastLink = sectionLink(route.last);
 		// On mobile the TOC has scrolled away. Actionability may bring it back
 		// into view; Back must restore that real pre-click scroll position.
 		await lastLink.click({ trial: true });
@@ -617,9 +565,7 @@ for (const route of [uses, about]) {
 		await expectScrollPosition(page, afterClick);
 
 		for (const section of [route.first, route.middle]) {
-			await navigation
-				.getByRole("link", { name: section.label, exact: true })
-				.click();
+			await sectionLink(section).click();
 			await expectAnchor(page, route, section);
 		}
 	});
@@ -633,7 +579,8 @@ test("reading navigation wraps in normal flow through 800px and sticks from 801p
 	if (!viewport) throw new Error("This test requires a configured viewport");
 	for (const width of isMobile ? [800, 320] : [801]) {
 		await page.setViewportSize({ width, height: viewport.height });
-		for (const route of [uses, about]) {
+		{
+			const route = about;
 			await test.step(`${route.path} at ${width}px`, async () => {
 				await openReadingPage(page, route);
 				const rail = readingRail(page, route);
@@ -706,17 +653,10 @@ test("keyboard route changes focus main while TOC navigation and history retain 
 	await expectScrollPosition(page, 0);
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
 
-	const navigation = contents(page, uses);
 	await page.keyboard.press("Tab");
-	await expectVisibleKeyboardFocus(
-		page,
-		navigation.getByRole("link", { name: uses.first.label, exact: true }),
-	);
-	await page.keyboard.press("Tab");
-	const development = navigation.getByRole("link", {
-		name: uses.middle.label,
-		exact: true,
-	});
+	await expectVisibleKeyboardFocus(page, headingLink(page, uses.first));
+	const development = headingLink(page, uses.middle);
+	await development.focus();
 	await expectVisibleKeyboardFocus(page, development);
 	await page.keyboard.press("Enter");
 	await expectAnchor(page, uses, uses.middle);

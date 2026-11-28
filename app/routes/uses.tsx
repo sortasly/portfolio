@@ -1,22 +1,54 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { Link } from "react-router";
 import config, { type SpecificationGroup, type Tool } from "../../config";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
-import { ReadingRail } from "../components/reading-rail";
-import { TableOfContents } from "../components/table-of-contents";
 import { TechnologyIcon } from "../components/technology-badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { cn } from "../lib/utils";
 
-const contents = [
-	{ id: "languages", label: "Languages" },
-	{ id: "development", label: "Development tools" },
-	{ id: "pc", label: "My PC & hardware" },
-	{ id: "infrastructure", label: "Infrastructure" },
-	{ id: "software", label: "Software" },
-];
+function SectionHeading({ id, title }: { id: string; title: string }) {
+	const [copied, setCopied] = useState(false);
+
+	useEffect(() => {
+		if (!copied) return;
+		const timeout = window.setTimeout(() => setCopied(false), 1800);
+		return () => window.clearTimeout(timeout);
+	}, [copied]);
+
+	function copyLink(event: MouseEvent<HTMLAnchorElement>) {
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		// Keep the native fragment link usable when clipboard access is unavailable.
+		void navigator.clipboard?.writeText(event.currentTarget.href).then(
+			() => setCopied(true),
+			() => setCopied(false),
+		);
+	}
+
+	return (
+		<div className="group/section-heading relative inline-block max-w-full align-top">
+			<a
+				href={`#${id}`}
+				aria-label={`Copy link to ${title.replace(/\.$/, "")}`}
+				onClick={copyLink}
+				className="absolute inset-y-0 end-full flex items-center rounded pe-2 text-lg font-medium text-muted-foreground transition-opacity hover:text-foreground focus-visible:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover/section-heading:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100"
+			>
+				#
+			</a>
+			<h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">
+				{title}
+			</h2>
+			<span
+				role="status"
+				className="pointer-events-none absolute bottom-full start-0 whitespace-nowrap text-xs text-muted-foreground"
+			>
+				{copied ? "Link copied" : ""}
+			</span>
+		</div>
+	);
+}
 
 function ToolTile({ tool }: { tool: Tool }) {
 	const description = tool.description?.trim();
@@ -74,12 +106,7 @@ function ToolSection({
 			className="scroll-mt-[var(--anchor-offset)] space-y-6"
 		>
 			<div className="space-y-2 text-center min-[801px]:text-left">
-				<h2
-					id={`${id}-title`}
-					className="text-2xl font-semibold tracking-tight"
-				>
-					{title}
-				</h2>
+				<SectionHeading id={id} title={title} />
 				<p className="text-sm leading-6 text-muted-foreground">{description}</p>
 			</div>
 			{tools.length > 0 ? (
@@ -119,12 +146,7 @@ function SpecificationSection({
 			className="scroll-mt-[var(--anchor-offset)] space-y-6"
 		>
 			<div className="space-y-2 text-center min-[801px]:text-left">
-				<h2
-					id={`${id}-title`}
-					className="text-2xl font-semibold tracking-tight"
-				>
-					{title}
-				</h2>
+				<SectionHeading id={id} title={title} />
 				<p className="text-sm leading-6 text-muted-foreground">{description}</p>
 			</div>
 			{groups.length > 0 ? (
@@ -175,47 +197,38 @@ export default function Uses() {
 					description={config.uses.description}
 				/>
 
-				<div className="grid items-start gap-10 min-[801px]:grid-cols-[minmax(0,1fr)_13rem] min-[801px]:gap-8 min-[1100px]:grid-cols-[minmax(0,1fr)_14rem] min-[1100px]:gap-16">
-					<ReadingRail className="min-[801px]:col-start-2 min-[801px]:row-start-1">
-						<TableOfContents
-							items={contents}
-							title="What I use"
-							className="w-full text-center [&_a]:justify-center [&_a]:text-center"
-						/>
-					</ReadingRail>
-					<div className="flex min-w-0 flex-col gap-14 min-[801px]:col-start-1 min-[801px]:row-start-1 min-[801px]:gap-16">
-						<ToolSection
-							id="languages"
-							title="Languages."
-							description="The languages I use and know."
-							tools={config.uses.languages}
-						/>
-						<ToolSection
-							id="development"
-							title="Development tools."
-							description="The runtimes, databases, and tools in my stack."
-							tools={config.uses.development}
-						/>
-						<SpecificationSection
-							id="pc"
-							title="My PC & hardware."
-							description="The machine, peripherals, and setup at my desk."
-							groups={config.uses.pc}
-							emptyMessage="PC and hardware specifications haven't been added yet."
-						/>
-						<ToolSection
-							id="infrastructure"
-							title="Infrastructure."
-							description="Where I host and deliver my sites and services."
-							tools={config.uses.infrastructure}
-						/>
-						<ToolSection
-							id="software"
-							title="Everyday software."
-							description="The apps I use for projects, community, and everything around them."
-							tools={config.uses.software}
-						/>
-					</div>
+				<div className="flex min-w-0 flex-col gap-14 min-[801px]:gap-16">
+					<ToolSection
+						id="languages"
+						title="Languages."
+						description="The languages I use and know."
+						tools={config.uses.languages}
+					/>
+					<ToolSection
+						id="development"
+						title="Development tools."
+						description="The runtimes, databases, and tools in my stack."
+						tools={config.uses.development}
+					/>
+					<SpecificationSection
+						id="pc"
+						title="My PC & hardware."
+						description="The machine, peripherals, and setup at my desk."
+						groups={config.uses.pc}
+						emptyMessage="PC and hardware specifications haven't been added yet."
+					/>
+					<ToolSection
+						id="infrastructure"
+						title="Infrastructure."
+						description="Where I host and deliver my sites and services."
+						tools={config.uses.infrastructure}
+					/>
+					<ToolSection
+						id="software"
+						title="Everyday software."
+						description="The apps I use for projects, community, and everything around them."
+						tools={config.uses.software}
+					/>
 				</div>
 
 				<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">

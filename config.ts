@@ -66,6 +66,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Instagram",
+					url: "https://www.instagram.com/sortasly/",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/2/21/Instagram_Glyph_Gradient_RGB_logo.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
