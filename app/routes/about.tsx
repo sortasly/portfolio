@@ -139,7 +139,7 @@ export default function About() {
 						</CardContent>
 					</Card>
 				</aside>
-				<div className="about-copy flex min-w-0 flex-col gap-12 text-center min-[801px]:gap-16 min-[801px]:text-left">
+				<div className="flex min-w-0 flex-col gap-12 text-center min-[801px]:gap-16 min-[801px]:text-left">
 					<div
 						id="introduction"
 						className="flex scroll-mt-[var(--anchor-offset)] flex-col gap-8"
@@ -160,7 +160,7 @@ export default function About() {
 							}
 							description={config.about.lead}
 						/>
-						<div className="flex max-w-[70ch] flex-col gap-6 text-base leading-8 text-muted-foreground">
+						<div className="flex max-w-[65ch] flex-col gap-6 text-base leading-8 text-muted-foreground">
 							{config.about.paragraphs.map((paragraph) => (
 								<p key={paragraph}>{paragraph}</p>
 							))}

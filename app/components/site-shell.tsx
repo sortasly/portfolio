@@ -13,6 +13,7 @@ import {
 	useNavigate,
 	useNavigation,
 	useRouteLoaderData,
+	useViewTransitionState,
 } from "react-router";
 import config from "../../config";
 import type { rootLoader } from "../lib/content-context";
@@ -49,6 +50,14 @@ export function SiteShell({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const pending = useNavigation();
+	const aboutTransition = useViewTransitionState("/about");
+	const usesTransition = useViewTransitionState("/uses");
+	const pageMotion =
+		aboutTransition && usesTransition
+			? location.pathname === "/uses"
+				? "in"
+				: "out"
+			: undefined;
 	const previousPath = useRef(location.pathname);
 	const [copiedLink, setCopiedLink] = useState<HTMLAnchorElement | null>(null);
 	useEffect(() => {
@@ -138,6 +147,7 @@ export function SiteShell({
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: Delegated native anchor clicks include keyboard activation. */}
 				<main
 					id="main"
+					data-page-motion={pageMotion}
 					tabIndex={-1}
 					aria-busy={pending.state !== "idle"}
 					onClick={(event) => {
@@ -181,7 +191,7 @@ export function SiteShell({
 						});
 					}}
 					className={cn(
-						"mx-auto w-full max-w-portfolio flex-1 px-6 pt-4 pb-8 outline-none sm:px-8",
+						"mx-auto w-full max-w-portfolio flex-1 px-6 pt-4 pb-8 outline-none sm:px-8 min-[801px]:px-10",
 					)}
 				>
 					{children}
@@ -189,7 +199,7 @@ export function SiteShell({
 						{copiedLink ? "Link copied" : ""}
 					</span>
 				</main>
-				<footer className="mx-auto mt-12 w-[calc(100%_-_3rem)] max-w-[calc(var(--container-portfolio)_-_4rem)] border-t pt-8 pb-[calc(3rem_+_env(safe-area-inset-bottom))] text-center sm:w-[calc(100%_-_4rem)] min-[801px]:pb-16">
+				<footer className="mx-auto mt-12 w-[calc(100%_-_3rem)] max-w-[calc(var(--container-portfolio)_-_4rem)] border-t pt-8 pb-[calc(3rem_+_env(safe-area-inset-bottom))] text-center sm:w-[calc(100%_-_4rem)] min-[801px]:w-[calc(100%_-_5rem)] min-[801px]:max-w-[calc(var(--container-portfolio)_-_5rem)] min-[801px]:pb-16">
 					<p className="text-sm text-muted-foreground">
 						© {copyrightYear} {config.footer.copyrightName}
 						<span className="mt-1 block min-[801px]:mt-0 min-[801px]:inline">
