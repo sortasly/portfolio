@@ -8,23 +8,15 @@ export function LiveClock({
 	initialTime: string;
 }) {
 	const [now, setNow] = useState(initialTime);
-	const formats = useMemo(
-		() => ({
-			day: new Intl.DateTimeFormat("en-AU", { timeZone, weekday: "long" }),
-			date: new Intl.DateTimeFormat("en-AU", {
-				timeZone,
-				day: "numeric",
-				month: "short",
-				year: "numeric",
-			}),
-			time: new Intl.DateTimeFormat("en-AU", {
+	const formatter = useMemo(
+		() =>
+			new Intl.DateTimeFormat("en-AU", {
 				timeZone,
 				hour: "numeric",
 				minute: "2-digit",
 				hour12: true,
 				timeZoneName: "short",
 			}),
-		}),
 		[timeZone],
 	);
 
@@ -44,18 +36,23 @@ export function LiveClock({
 		};
 	}, []);
 
-	const date = new Date(now);
+	const parts = formatter.formatToParts(new Date(now));
+	const zone = parts.find(({ type }) => type === "timeZoneName")?.value;
+	const time = parts
+		.filter(({ type }) => type !== "timeZoneName")
+		.map(({ value }) => value)
+		.join("")
+		.trim()
+		.toUpperCase();
+
 	return (
 		<time
 			dateTime={now}
 			title={timeZone}
-			className="grid gap-0.5 text-sm leading-relaxed tabular-nums"
+			className="inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums"
 		>
-			<span className="text-muted-foreground">{formats.day.format(date)}</span>
-			<span className="text-muted-foreground">{formats.date.format(date)}</span>
-			<span className="whitespace-nowrap font-medium">
-				{formats.time.format(date).toUpperCase()}
-			</span>
+			<span className="font-medium">{time}</span>
+			<span className="text-xs text-muted-foreground">{zone}</span>
 		</time>
 	);
 }
