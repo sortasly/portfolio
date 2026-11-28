@@ -27,7 +27,7 @@ const about: ReadingPage = {
 	navigation: "On this page",
 	first: { id: "introduction", label: "Introduction" },
 	middle: { id: "approach", label: "How I like to build" },
-	last: { id: "enough-about-me", label: "Enough about me" },
+	last: { id: "toolkit", label: "My toolkit" },
 };
 const tolerance = 2; // Allow fractional layout coordinates and integer scroll positions.
 
@@ -380,7 +380,6 @@ test("About keeps the profile pinned in the wide layout", async ({
 	isMobile,
 }) => {
 	test.skip(isMobile, "The sticky profile belongs to the desktop layout.");
-	await page.setViewportSize({ width: 1440, height: 640 });
 	await openReadingPage(page, about);
 	const profile = page.locator("[data-profile-rail]");
 	const bounds = await stickyPositions(page, profile);
