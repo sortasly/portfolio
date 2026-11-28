@@ -38,7 +38,7 @@ const config = {
 			links: [
 				{
 					platform: "GitHub",
-					url: "https://github.com/cooperhines",
+					url: "https://github.com/sortasly",
 					icon: { url: "" },
 				},
 				{
