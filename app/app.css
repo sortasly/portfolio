@@ -199,6 +199,13 @@
 		transition: opacity 150ms;
 	}
 
+	/* Keep the hash on the first baseline without indenting About's copy. */
+	@media (min-width: 801px) {
+		main .about-copy .heading-permalink {
+			margin-inline-start: calc(0px - max(1em, 1.5rem) - 0.2em);
+		}
+	}
+
 	main .heading-permalink::before {
 		content: "#";
 	}
