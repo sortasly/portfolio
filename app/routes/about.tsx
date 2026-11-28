@@ -259,7 +259,7 @@ export default function About() {
 							))}
 						</ul>
 						<Link
-							to="/uses"
+							to="/tools"
 							viewTransition
 							className={cn(
 								buttonVariants({ variant: "outline", size: "sm" }),

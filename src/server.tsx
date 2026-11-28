@@ -261,7 +261,7 @@ export async function startServer(options: ServerOptions = {}) {
 				const paths = [
 					"/",
 					"/about",
-					"/uses",
+					"/tools",
 					"/projects",
 					...projects.map((project) => `/projects/${project.slug}`),
 					"/notes",

@@ -27,7 +27,7 @@ import {
 const navigation = [
 	{ to: "/", label: "Home", icon: House },
 	{ to: "/about", label: "About", icon: UserRound },
-	{ to: "/uses", label: "Uses", icon: Monitor },
+	{ to: "/tools", label: "Tools", icon: Monitor },
 	{ to: "/projects", label: "Projects", icon: BriefcaseBusiness },
 	{ to: "/notes", label: "Notes", icon: NotebookPen },
 	{ to: "/contact", label: "Contact", icon: Mail },
@@ -121,10 +121,7 @@ export function SiteShell({
 				>
 					Skip to content
 				</a>
-				<header
-					data-page-transition-header
-					className="sticky top-0 z-40 flex justify-center px-3 py-3 min-[801px]:py-6"
-				>
+				<header className="sticky top-0 z-40 flex justify-center px-3 py-3 min-[801px]:py-6">
 					<nav
 						aria-label="Main navigation"
 						className="max-w-full rounded-2xl border bg-background/85 p-1 shadow-lg shadow-black/15 backdrop-blur-xl"
