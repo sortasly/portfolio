@@ -13,7 +13,10 @@ export function PageHeading({
 	className?: string;
 }) {
 	return (
-		<header className={cn("text-center min-[801px]:text-left", className)}>
+		<header
+			data-motion-enter
+			className={cn("text-center min-[801px]:text-left", className)}
+		>
 			{eyebrow ? (
 				<p className="mb-5 font-mono text-sm tracking-wide text-muted-foreground">
 					{eyebrow}

@@ -32,7 +32,10 @@ export default function Notes() {
 								to={`/notes/${note.slug}`}
 								className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
 							>
-								<Card className="border py-0 shadow-none ring-0 transition-[border-color,box-shadow] duration-200 hover:border-foreground/25 hover:shadow-md motion-reduce:transition-none">
+								<Card
+									data-motion-lift
+									className="border py-0 shadow-none ring-0 hover:border-foreground/25 hover:shadow-md"
+								>
 									<CardContent className="flex flex-col items-center gap-5 p-6 text-center min-[801px]:items-start min-[801px]:p-8 min-[801px]:text-left">
 										<div className="flex flex-wrap items-center justify-center gap-3 text-sm text-muted-foreground min-[801px]:justify-start">
 											<Badge
