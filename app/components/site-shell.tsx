@@ -1,4 +1,5 @@
 import {
+	ArrowRight,
 	ArrowUp,
 	BriefcaseBusiness,
 	House,
@@ -184,7 +185,17 @@ export function SiteShell({
 							/ Built with a little curiosity.
 						</span>
 					</p>
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center justify-center gap-2">
+						{location.pathname === "/" && (
+							<Link
+								to="/contact"
+								viewTransition
+								className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+							>
+								Let&apos;s talk
+								<ArrowRight className="size-4" aria-hidden="true" />
+							</Link>
+						)}
 						<SocialLinks className="[&_a]:border-transparent [&_a]:bg-transparent" />
 						<Link
 							to={{

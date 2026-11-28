@@ -11,21 +11,21 @@ export type {
 
 const config = {
 	site: {
-		title: "Cooper Hines - Software Developer",
+		title: "Cooper - Software Developer",
 		description:
 			"Backend focused software developer building reliable tools, systems, and communities.",
 		url: "https://sortasly.com",
 		favicon: { url: "/favicon.ico" },
 		socialImage: {
-			url: "/public/img/opengraph.png",
-			alt: "Cooper Hines: Making life easier, one line of code at a time",
+			url: "/public/img/opengraph.png?v=cooper",
+			alt: "Cooper: Making life easier, one line of code at a time",
 			width: 1200,
 			height: 320,
 			type: "image/png",
 		},
 	},
 	profile: {
-		name: "Cooper Hines",
+		name: "Cooper",
 		avatar: { url: "https://avatars.githubusercontent.com/u/171694472?v=4" },
 		role: "Hobby Software Developer",
 		location: "Australia",
@@ -166,7 +166,7 @@ const config = {
 		},
 	},
 	footer: {
-		copyrightName: "Cooper Hines",
+		copyrightName: "Cooper",
 	},
 } satisfies SiteConfig;
 
