@@ -269,6 +269,37 @@
 	}
 }
 
+/* Keep the geometry at the edges so it doesn't compete with the page. */
+.site-backdrop::before {
+	content: "";
+	position: absolute;
+	inset: -2rem;
+	background-image:
+		repeating-linear-gradient(60deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 5rem),
+		repeating-linear-gradient(-60deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 5rem);
+	mask-image:
+		radial-gradient(ellipse 40% 72% at 100% 24%, black, transparent),
+		radial-gradient(ellipse 37% 56% at 0% 80%, rgb(0 0 0 / 75%), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.site-backdrop::before {
+		animation: portfolio-backdrop-drift 48s ease-in-out infinite alternate;
+	}
+}
+
+@keyframes portfolio-backdrop-drift {
+	to {
+		transform: translate3d(20px, -14px, 0);
+	}
+}
+
+@media (forced-colors: active) {
+	.site-backdrop {
+		display: none;
+	}
+}
+
 /* Keep the browser's complementary fades and plus-lighter compositing. */
 ::view-transition-group(root),
 ::view-transition-old(root),

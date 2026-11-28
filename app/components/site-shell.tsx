@@ -74,7 +74,7 @@ export function SiteShell({
 			<div className="relative isolate flex min-h-svh flex-col">
 				<div
 					aria-hidden="true"
-					className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgb(255_255_255/0.045),transparent_60%)]"
+					className="site-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgb(255_255_255/0.045),transparent_60%)]"
 				/>
 				<a
 					href="#main"
