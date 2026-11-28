@@ -90,6 +90,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Xbox",
+					url: "https://play.xbox.com/user/sortasly6742",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/8/84/Xbox_logo_2012_cropped.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
