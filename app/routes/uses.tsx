@@ -34,7 +34,7 @@ function ToolTile({ tool }: { tool: Tool }) {
 		<Card className="gap-0 rounded-xl py-0 shadow-none transition-[border-color] duration-150 hover:border-foreground/25 motion-reduce:transition-none">
 			<CardContent className="p-0">
 				{description ? (
-					<details className="group/tool">
+					<details data-tool-disclosure className="group/tool">
 						<summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-3 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
 							{label}
 							<ChevronDown
