@@ -220,10 +220,22 @@ export async function startServer(options: ServerOptions = {}) {
 					new URL(request.url).pathname.slice("/scripts/".length),
 					request,
 				),
-			"/favicon.ico": () =>
-				new Response(Bun.file("./public/img/favicon.ico"), {
+			"/favicon.ico": () => {
+				const avatar = config.profile.avatar.url.trim();
+				if (avatar && avatar !== "/favicon.ico") {
+					return new Response(null, {
+						status: 302,
+						headers: {
+							...securityHeaders,
+							"cache-control": "public, max-age=300",
+							location: avatar,
+						},
+					});
+				}
+				return new Response(Bun.file("./public/img/favicon.ico"), {
 					headers: securityHeaders,
-				}),
+				});
+			},
 			"/.well-known/cf-2fa-verify.txt": () =>
 				new Response(Bun.env.CF_TEMP_TOKEN ?? ""),
 			"/index.html": (request) =>

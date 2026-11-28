@@ -38,7 +38,10 @@ function Document({
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<meta name="theme-color" content="#080808" />
 				<meta name="color-scheme" content="dark" />
-				<link rel="icon" href={config.site.favicon.url} />
+				<link
+					rel="icon"
+					href={config.profile.avatar.url.trim() || config.site.favicon.url}
+				/>
 				{assets?.styles.map((href) => (
 					<link key={href} rel="stylesheet" href={href} precedence="app" />
 				))}
