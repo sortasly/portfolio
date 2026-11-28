@@ -7,6 +7,7 @@ export interface SocialLink {
 	platform: string;
 	url: string;
 	icon: ImageSource;
+	profileOnly?: boolean;
 }
 
 export interface Project {

@@ -46,6 +46,14 @@ const config = {
 					url: "https://discord.gg/snibbi",
 					icon: { url: "" },
 				},
+				{
+					platform: "Twitch",
+					url: "https://www.twitch.tv/sortasly_",
+					icon: {
+						url: "https://assets.twitch.tv/assets/favicon-32-5c61aa63605bca4f740d.png",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},

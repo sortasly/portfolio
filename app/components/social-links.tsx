@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import config from "../../config";
+import config, { type SocialLink } from "../../config";
 import { cn } from "../lib/utils";
 import { ConfigIcon } from "./config-icon";
 import { buttonVariants } from "./ui/button";
@@ -9,12 +9,15 @@ const SOCIAL_COLUMNS = 4;
 
 export function SocialLinks({
 	className,
-	iconGrid = false,
+	placement = "footer",
 }: {
 	className?: string;
-	iconGrid?: boolean;
+	placement?: "profile" | "footer";
 }) {
-	const links = config.profile.socials.links;
+	const iconGrid = placement === "profile";
+	const links = config.profile.socials.links.filter(
+		(social: SocialLink) => placement === "profile" || !social.profileOnly,
+	);
 	const remaining = links.length % SOCIAL_COLUMNS;
 	const partialRowStart = links.length - remaining;
 
