@@ -126,22 +126,6 @@ export default function Home() {
 						))}
 					</ul>
 				</nav>
-
-				<div className="flex flex-col items-center gap-2 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
-					<p className="text-sm text-muted-foreground">
-						Something on your mind?
-					</p>
-					<Link
-						to="/contact"
-						className={cn(
-							buttonVariants({ variant: "ghost", size: "sm" }),
-							"min-h-11 transition-none",
-						)}
-					>
-						Let&apos;s talk
-						<ArrowRight aria-hidden="true" className="size-4" />
-					</Link>
-				</div>
 			</div>
 		</>
 	);

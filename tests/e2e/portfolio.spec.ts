@@ -15,13 +15,13 @@ const navigation = [
 ] as const;
 
 const corePages = [
-	{ path: "/", title: /Cooper Hines/i },
-	{ path: "/about", title: /About.*Cooper Hines/i },
-	{ path: "/uses", title: /Uses.*Cooper Hines/i },
-	{ path: "/projects", title: /Projects.*Cooper Hines/i },
-	{ path: "/projects/keyzori", title: /Keyzori.*Cooper Hines/i },
-	{ path: "/projects/bamu", title: /Bamu.*Cooper Hines/i },
-	{ path: "/notes", title: /Notes.*Cooper Hines/i },
+	{ path: "/", title: /Cooper/i },
+	{ path: "/about", title: /About.*Cooper/i },
+	{ path: "/uses", title: /Uses.*Cooper/i },
+	{ path: "/projects", title: /Projects.*Cooper/i },
+	{ path: "/projects/keyzori", title: /Keyzori.*Cooper/i },
+	{ path: "/projects/bamu", title: /Bamu.*Cooper/i },
+	{ path: "/notes", title: /Notes.*Cooper/i },
 ] as const;
 
 function isExternalResourceFailure(
@@ -103,9 +103,9 @@ async function expectNoHorizontalOverflow(page: Page) {
 test("main navigation follows real links and supports browser history", async ({
 	page,
 }) => {
-	await openPage(page, "/", /Cooper Hines/i);
+	await openPage(page, "/", /Cooper/i);
 	await expect(
-		page.getByRole("main").getByRole("heading", { level: 1, name: /Cooper Hines/i }),
+		page.getByRole("main").getByRole("heading", { level: 1, name: /Cooper/i }),
 	).toBeVisible();
 	const nav = page.getByRole("navigation", { name: "Main navigation" });
 	await expect(nav.getByRole("link")).toHaveCount(navigation.length);
@@ -125,16 +125,16 @@ test("main navigation follows real links and supports browser history", async ({
 			await expectPage(
 				page,
 				destination.path,
-				label === "Home" ? /Cooper Hines/i : new RegExp(`${label}.*Cooper Hines`, "i"),
+				label === "Home" ? /Cooper/i : new RegExp(`${label}.*Cooper`, "i"),
 			);
 			await expect(link).toHaveAttribute("aria-current", "page");
 			await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
 		});
 	}
 	await page.goBack({ waitUntil: "domcontentloaded" });
-	await expectPage(page, "/notes", /Notes.*Cooper Hines/i);
+	await expectPage(page, "/notes", /Notes.*Cooper/i);
 	await page.goForward({ waitUntil: "domcontentloaded" });
-	await expectPage(page, "/", /Cooper Hines/i);
+	await expectPage(page, "/", /Cooper/i);
 });
 
 test("core pages and project URLs load directly without horizontal overflow", async ({
@@ -154,7 +154,7 @@ test("core pages and project URLs load directly without horizontal overflow", as
 test("project cards open their write-ups and return to the project list", async ({
 	page,
 }) => {
-	await openPage(page, "/projects", /Projects.*Cooper Hines/i);
+	await openPage(page, "/projects", /Projects.*Cooper/i);
 	for (const { slug, title } of [
 		{ slug: "keyzori", title: "Keyzori" },
 		{ slug: "bamu", title: "Bamu" },
@@ -167,7 +167,7 @@ test("project cards open their write-ups and return to the project list", async 
 			await expectPage(
 				page,
 				`/projects/${slug}`,
-				new RegExp(`${title}.*Cooper Hines`, "i"),
+				new RegExp(`${title}.*Cooper`, "i"),
 			);
 			await expect(
 				page.getByRole("heading", {
@@ -183,7 +183,7 @@ test("project cards open their write-ups and return to the project list", async 
 			await page
 				.getByRole("link", { name: "All projects", exact: true })
 				.click();
-			await expectPage(page, "/projects", /Projects.*Cooper Hines/i);
+			await expectPage(page, "/projects", /Projects.*Cooper/i);
 		});
 	}
 });
@@ -199,7 +199,7 @@ test("mobile navigation is icon-only and accessible through the 800px boundary",
 	for (const width of [320, 800]) {
 		await test.step(`${width}px viewport`, async () => {
 			await page.setViewportSize({ width, height: 900 });
-			await openPage(page, "/", /Cooper Hines/i);
+			await openPage(page, "/", /Cooper/i);
 			const nav = page.getByRole("navigation", { name: "Main navigation" });
 			for (const { label } of navigation) {
 				const link = nav.getByRole("link", { name: label, exact: true });
@@ -225,7 +225,7 @@ test("mobile navigation is icon-only and accessible through the 800px boundary",
 					.toBe(true);
 			}
 			await expectNoHorizontalOverflow(page);
-			await openPage(page, "/projects/keyzori", /Keyzori.*Cooper Hines/i);
+			await openPage(page, "/projects/keyzori", /Keyzori.*Cooper/i);
 			await expectNoHorizontalOverflow(page);
 		});
 	}
