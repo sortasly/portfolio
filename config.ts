@@ -149,6 +149,16 @@ const config = {
 		],
 		software: [
 			{
+				name: "VS Code",
+				description: "My everyday code editor.",
+				icon: { url: "" },
+			},
+			{
+				name: "Tabby",
+				description: "My daily terminal for local work and SSH.",
+				icon: { url: "" },
+			},
+			{
 				name: "GitHub",
 				description: "Projects, source code, and open-source work.",
 				icon: { url: "" },
