@@ -136,8 +136,7 @@ const config = {
 				icon: { url: "" },
 			},
 		],
-		// Add entries such as { label: "Host", value: "Your hardware or provider" }.
-		infrastructure: [],
+		infrastructure: [{ label: "Cloud hosting", value: "Railway" }],
 		pc: [
 			{ label: "Laptop", value: "Acer Nitro V 15 (ANV15-51)" },
 			{ label: "CPU", value: "Intel Core i7-13620H" },
@@ -151,12 +150,12 @@ const config = {
 			{
 				name: "VS Code",
 				description: "My everyday code editor.",
-				icon: { url: "" },
+				icon: { url: "https://code.visualstudio.com/assets/branding/code-stable.png" },
 			},
 			{
 				name: "Tabby",
 				description: "My daily terminal for local work and SSH.",
-				icon: { url: "" },
+				icon: { url: "https://raw.githubusercontent.com/Eugeny/tabby/master/build/icons/icon.svg" },
 			},
 			{
 				name: "GitHub",
