@@ -97,6 +97,7 @@ export interface SiteConfig {
 		subtitle: string;
 		website: string;
 		discord: string;
+		discordProfile: string;
 		community: {
 			title: string;
 			description: string;

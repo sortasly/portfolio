@@ -226,6 +226,7 @@ export default function Uses() {
 					</div>
 					<Link
 						to="/projects"
+						viewTransition
 						className={cn(
 							buttonVariants({ variant: "outline" }),
 							"h-auto min-h-11 max-w-full shrink-0 whitespace-normal text-center transition-none",

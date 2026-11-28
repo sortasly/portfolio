@@ -92,7 +92,10 @@ export function SiteShell({
 				>
 					Skip to content
 				</a>
-				<header className="sticky top-0 z-40 flex justify-center px-3 py-3 min-[801px]:py-6">
+				<header
+					data-page-transition-header
+					className="sticky top-0 z-40 flex justify-center px-3 py-3 min-[801px]:py-6"
+				>
 					<nav
 						aria-label="Main navigation"
 						className="max-w-full rounded-2xl border bg-background/85 p-1 shadow-lg shadow-black/15 backdrop-blur-xl"

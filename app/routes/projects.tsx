@@ -81,6 +81,7 @@ export default function Projects() {
 				</div>
 				<Link
 					to="/contact"
+					viewTransition
 					className={cn(
 						buttonVariants({ variant: "outline" }),
 						"min-h-11 shrink-0 transition-none",

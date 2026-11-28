@@ -1,4 +1,4 @@
-import { ExternalLink, MessageCircle } from "lucide-react";
+import { ExternalLink, Globe, MessageCircle } from "lucide-react";
 import { useRouteLoaderData } from "react-router";
 import config from "../../config";
 import { ContactForm } from "../components/contact-form";
@@ -13,9 +13,6 @@ import type { rootLoader } from "../lib/content-context";
 export default function Contact() {
 	const siteKey =
 		useRouteLoaderData<typeof rootLoader>("root")?.contactSiteKey ?? "";
-	const discordUrl =
-		config.profile.socials.links.find((link) => link.platform === "Discord")
-			?.url ?? config.contact.website;
 	return (
 		<div className="flex flex-col gap-12">
 			<PageMeta
@@ -36,70 +33,75 @@ export default function Contact() {
 			/>
 			<div className="grid items-start gap-8 min-[801px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
 				<ContactForm siteKey={siteKey} />
-				<aside
-					aria-label="Other ways to connect"
-					className="space-y-8 text-center min-[801px]:text-left"
-				>
-					<section>
-						<MessageCircle
-							className="mx-auto mb-5 size-7 text-muted-foreground min-[801px]:mx-0"
-							aria-hidden="true"
-						/>
-						<LinkableHeading
-							anchorId="discord"
-							label="More of a Discord person?"
-							className="text-xl font-semibold tracking-tight"
-						>
-							More of a Discord person?
-						</LinkableHeading>
-						<p className="mt-3 text-base leading-relaxed text-muted-foreground">
-							You'll find me there as{" "}
-							<strong className="font-medium text-foreground">
-								{config.contact.discord}
-							</strong>
-							. Say hello or come hang out with the community.
-						</p>
-						<a
-							href={config.contact.website}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={buttonVariants({
-								variant: "outline",
-								className: "mt-5 min-h-11 gap-2 px-4",
-							})}
-						>
-							Find me on Discord{" "}
-							<ExternalLink className="size-4" aria-hidden="true" />
-						</a>
-					</section>
-					<Card>
-						<CardContent className="space-y-4 p-6">
-							<p className="font-mono text-sm text-muted-foreground">
-								A little corner of the internet
-							</p>
-							<LinkableHeading
-								anchorId="community"
-								label={config.contact.community.title}
-								className="text-xl font-semibold"
+				<aside aria-label="Other ways to connect">
+					<Card className="gap-0 py-0 shadow-none">
+						<CardContent className="divide-y text-center min-[801px]:text-left">
+							<section
+								className="space-y-3 py-6"
+								aria-labelledby="discord"
 							>
-								{config.contact.community.title}
-							</LinkableHeading>
-							<p className="text-sm leading-relaxed text-muted-foreground">
-								{config.contact.community.description}
-							</p>
-							<div className="flex flex-wrap items-center justify-center gap-3 min-[801px]:justify-start">
-								<Badge variant="outline">
-									{config.contact.community.members}
-								</Badge>
+								<MessageCircle
+									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
+									aria-hidden="true"
+								/>
+								<LinkableHeading
+									wrapperClassName="block"
+									anchorId="discord"
+									label="Find me on Discord"
+									className="text-xl font-semibold tracking-tight"
+								>
+									Find me on Discord
+								</LinkableHeading>
 								<a
-									href={discordUrl}
+									href={config.contact.discordProfile}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="text-sm font-medium underline-offset-4 hover:underline"
+									aria-label={`Discord profile: @${config.contact.discord} (opens in a new tab)`}
+									className={buttonVariants({
+										variant: "outline",
+										className: "min-h-11 max-w-full gap-2 px-4",
+									})}
 								>
-									Come say hello
+									@{config.contact.discord}
+									<ExternalLink className="size-4" aria-hidden="true" />
 								</a>
-							</div>
+							</section>
+							<section
+								className="space-y-3 py-6"
+								aria-labelledby="community"
+							>
+								<Globe
+									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
+									aria-hidden="true"
+								/>
+								<div className="flex flex-wrap items-center justify-center gap-2 min-[801px]:justify-start">
+									<LinkableHeading
+										anchorId="community"
+										label={config.contact.community.title}
+										className="text-xl font-semibold tracking-tight"
+									>
+										{config.contact.community.title}
+									</LinkableHeading>
+									<Badge variant="outline">
+										{config.contact.community.members}
+									</Badge>
+								</div>
+								<p className="text-sm leading-relaxed text-muted-foreground">
+									{config.contact.community.description}
+								</p>
+								<a
+									href={config.contact.website}
+									target="_blank"
+									rel="noopener noreferrer"
+									className={buttonVariants({
+										variant: "outline",
+										className: "min-h-11 max-w-full gap-2 px-4",
+									})}
+								>
+									Visit server website
+									<ExternalLink className="size-4" aria-hidden="true" />
+								</a>
+							</section>
 						</CardContent>
 					</Card>
 				</aside>

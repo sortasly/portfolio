@@ -260,6 +260,7 @@ export default function About() {
 						</ul>
 						<Link
 							to="/uses"
+							viewTransition
 							className={cn(
 								buttonVariants({ variant: "outline", size: "sm" }),
 								"h-auto min-h-11 max-w-full self-center whitespace-normal text-center transition-none min-[801px]:self-start",
@@ -285,6 +286,7 @@ export default function About() {
 						</div>
 						<Link
 							to="/contact"
+							viewTransition
 							className={cn(
 								buttonVariants({ variant: "outline" }),
 								"min-h-11 shrink-0 transition-none",

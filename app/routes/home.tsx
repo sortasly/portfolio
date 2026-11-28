@@ -73,6 +73,7 @@ export default function Home() {
 					<div className="mt-8 flex w-full flex-wrap justify-center gap-3 min-[801px]:justify-start">
 						<Link
 							to="/projects"
+							viewTransition
 							data-motion-action
 							className={cn(
 								buttonVariants({ variant: "default" }),
@@ -88,6 +89,7 @@ export default function Home() {
 						</Link>
 						<Link
 							to="/about"
+							viewTransition
 							className={cn(
 								buttonVariants({ variant: "outline" }),
 								"h-auto min-h-11 max-w-full whitespace-normal text-center transition-none",
@@ -104,6 +106,7 @@ export default function Home() {
 							<li key={destination.to} className="min-w-0">
 								<Link
 									to={destination.to}
+									viewTransition
 									data-motion-action
 									className="block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
 								>
