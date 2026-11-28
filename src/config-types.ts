@@ -55,6 +55,7 @@ export interface SiteConfig {
 	};
 	profile: {
 		name: string;
+		formerHandle: string;
 		avatar: ImageSource;
 		role: string;
 		location: string;
@@ -70,6 +71,7 @@ export interface SiteConfig {
 	about: {
 		title: string;
 		lead: string;
+		description: string;
 		paragraphs: string[];
 		experience: string;
 	};

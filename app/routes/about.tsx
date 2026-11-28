@@ -49,6 +49,25 @@ const profileDetails = [
 ];
 
 const experience = config.about.experience;
+const profileUrl = new URL("/about", config.site.url).href;
+const profileSchema = {
+	"@context": "https://schema.org",
+	"@type": "ProfilePage",
+	url: profileUrl,
+	mainEntity: {
+		"@type": "Person",
+		"@id": new URL("/about#cooper", config.site.url).href,
+		name: config.profile.name,
+		alternateName: config.profile.formerHandle,
+		url: config.site.url,
+		description: config.profile.bio,
+		image: new URL(config.profile.avatar.url, config.site.url).href,
+		sameAs: config.profile.socials.links
+			.filter((link) => ["GitHub", "Twitch", "Reddit"].includes(link.platform))
+			.map((link) => link.url),
+	},
+};
+const profileJson = JSON.stringify(profileSchema).replaceAll("<", "\\u003c");
 
 const toolkit = Array.from(
 	new Map(
@@ -65,9 +84,10 @@ export default function About() {
 		<>
 			<PageMeta
 				title="About"
-				description={config.about.lead}
+				description={config.about.description}
 				path="/about"
 			/>
+			<script type="application/ld+json">{profileJson}</script>
 			<div className="grid gap-12 min-[801px]:grid-cols-[minmax(0,1fr)_12rem] min-[801px]:gap-x-8 min-[1280px]:grid-cols-[16rem_minmax(0,1fr)_12rem] min-[1280px]:gap-x-12">
 				<aside
 					data-profile-rail
@@ -85,6 +105,9 @@ export default function About() {
 							</p>
 							<p className="mt-1 text-sm leading-6 text-muted-foreground">
 								{config.profile.role}
+							</p>
+							<p className="mt-2 text-xs text-muted-foreground">
+								Previously online as {config.profile.formerHandle}.
 							</p>
 
 							<dl className="mt-6 w-full space-y-3 border-t pt-5 text-sm">
