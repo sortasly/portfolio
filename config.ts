@@ -157,7 +157,7 @@ const config = {
 		subtitle:
 			"Have a project in mind, a question, or something you're building? I'd love to hear about it.",
 		website: "https://snibbi.cc",
-		discord: "lilsnibbi",
+		discord: "cooperhines",
 		community: {
 			title: "A place to hang out.",
 			description:
