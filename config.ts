@@ -27,6 +27,7 @@ const config = {
 	},
 	profile: {
 		name: "Cooper",
+		formerHandle: "lilsnibbi",
 		avatar: { url: "https://avatars.githubusercontent.com/u/171694472?v=4" },
 		role: "Hobby Software Developer",
 		location: "Australia",
@@ -71,6 +72,8 @@ const config = {
 	about: {
 		title: "A little about me.",
 		lead: "I like making complicated things feel simple.",
+		description:
+			"About Cooper, a software developer in Australia focused on backend infrastructure and developer tooling, previously known online as lilsnibbi.",
 		paragraphs: [
 			"I'm a software engineer who enjoys untangling complex problems and building things that make life easier. Most of my work lives in backend infrastructure and developer tooling, where reliability matters more than chasing every new trend.",
 			"Away from the editor, I'm usually gaming or running a Discord community of more than 2000 people. Whether it's software or community work, the goal is the same: bring people together and keep improving the experience.",
