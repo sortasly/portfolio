@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import config from "../../config";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ProjectCard } from "../components/project-card";
@@ -37,14 +38,15 @@ export default function Projects() {
 			) : null}
 			{more.length ? (
 				<section aria-labelledby="more-projects" className="space-y-6">
-					<h2
-						id="more-projects"
+					<LinkableHeading
+						anchorId="more-projects"
+						label="More projects"
 						className="text-center text-2xl font-semibold tracking-tight min-[801px]:text-left"
 					>
 						{featured.length
 							? "More from the workbench."
 							: "From the workbench."}
-					</h2>
+					</LinkableHeading>
 					<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{more.map((project, index) => (
 							<ProjectCard
@@ -66,9 +68,13 @@ export default function Projects() {
 			) : null}
 			<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
 				<div className="space-y-2">
-					<h2 className="text-xl font-semibold tracking-tight">
+					<LinkableHeading
+						anchorId="get-in-touch"
+						label="Good things start with a conversation"
+						className="text-xl font-semibold tracking-tight"
+					>
 						Good things start with a conversation.
-					</h2>
+					</LinkableHeading>
 					<p className="text-sm leading-6 text-muted-foreground">
 						Got an idea, a question, or something to build?
 					</p>

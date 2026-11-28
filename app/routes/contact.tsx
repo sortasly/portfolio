@@ -2,6 +2,7 @@ import { ExternalLink, MessageCircle } from "lucide-react";
 import { useRouteLoaderData } from "react-router";
 import config from "../../config";
 import { ContactForm } from "../components/contact-form";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { Badge } from "../components/ui/badge";
@@ -44,9 +45,13 @@ export default function Contact() {
 							className="mx-auto mb-5 size-7 text-muted-foreground min-[801px]:mx-0"
 							aria-hidden="true"
 						/>
-						<h2 className="text-xl font-semibold tracking-tight">
+						<LinkableHeading
+							anchorId="discord"
+							label="More of a Discord person?"
+							className="text-xl font-semibold tracking-tight"
+						>
 							More of a Discord person?
-						</h2>
+						</LinkableHeading>
 						<p className="mt-3 text-base leading-relaxed text-muted-foreground">
 							You'll find me there as{" "}
 							<strong className="font-medium text-foreground">
@@ -72,9 +77,13 @@ export default function Contact() {
 							<p className="font-mono text-sm text-muted-foreground">
 								A little corner of the internet
 							</p>
-							<h2 className="text-xl font-semibold">
+							<LinkableHeading
+								anchorId="community"
+								label={config.contact.community.title}
+								className="text-xl font-semibold"
+							>
 								{config.contact.community.title}
-							</h2>
+							</LinkableHeading>
 							<p className="text-sm leading-relaxed text-muted-foreground">
 								{config.contact.community.description}
 							</p>

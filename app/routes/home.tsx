@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router";
 import config from "../../config";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageMeta } from "../components/page-meta";
 import { SiteAvatar } from "../components/site-avatar";
 import { buttonVariants } from "../components/ui/button";
@@ -57,12 +58,15 @@ export default function Home() {
 						<SiteAvatar size="sm" className="shrink-0" />
 						<span>{config.profile.role}</span>
 					</div>
-					<h1
-						id="home-title"
-						className="mt-6 text-balance text-4xl font-semibold tracking-tight sm:text-5xl min-[801px]:text-6xl"
+					<LinkableHeading
+						as="h1"
+						anchorId="home-title"
+						label="Introduction"
+						wrapperClassName="mt-6"
+						className="text-balance text-4xl font-semibold tracking-tight sm:text-5xl min-[801px]:text-6xl"
 					>
 						Hey, I&apos;m {config.profile.name}.
-					</h1>
+					</LinkableHeading>
 					<p className="mt-5 max-w-2xl text-pretty text-lg leading-8 text-muted-foreground">
 						{config.profile.bio}
 					</p>

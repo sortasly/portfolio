@@ -80,6 +80,18 @@ export async function renderMarkdown(
 				if (!heading) return;
 				element.tagName = `h${heading.level}`;
 				element.setAttribute("id", heading.id);
+				const label = heading.text || "section";
+				element.setAttribute("class", "markdown-linkable-heading");
+				element.setAttribute("aria-label", label);
+				const attributeLabel = label
+					.replaceAll("&", "&amp;")
+					.replaceAll('"', "&quot;")
+					.replaceAll("<", "&lt;")
+					.replaceAll(">", "&gt;");
+				element.prepend(
+					`<a class="heading-permalink" href="#${encodeURIComponent(heading.id)}" aria-label="Copy link to ${attributeLabel}" data-heading-permalink></a>`,
+					{ html: true },
+				);
 			},
 		})
 		.on("table", {

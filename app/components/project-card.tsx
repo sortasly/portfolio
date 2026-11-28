@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Project } from "../../config";
 import { cn } from "../lib/utils";
+import { LinkableHeading } from "./linkable-heading";
 import { ProjectBanner } from "./project-banner";
 import { TechnologyBadge } from "./technology-badge";
 import { Badge } from "./ui/badge";
@@ -61,7 +62,6 @@ export function ProjectCard({
 	headingLevel?: 2 | 3;
 	priority?: boolean;
 }) {
-	const Heading = headingLevel === 3 ? "h3" : "h2";
 	const titleId = `project-card-${project.slug}`;
 	const path = `/projects/${project.slug}`;
 
@@ -100,8 +100,10 @@ export function ProjectCard({
 								<span aria-hidden="true">/</span>
 								<span>{project.year}</span>
 							</p>
-							<Heading
-								id={titleId}
+							<LinkableHeading
+								as={headingLevel === 3 ? "h3" : "h2"}
+								anchorId={titleId}
+								label={project.title}
 								className={cn(
 									"font-semibold tracking-tight wrap-break-word",
 									compact ? "text-2xl" : "text-3xl",
@@ -113,7 +115,7 @@ export function ProjectCard({
 								>
 									{project.title}
 								</Link>
-							</Heading>
+							</LinkableHeading>
 							{project.status ? (
 								<Badge
 									variant="secondary"

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import config from "../../config";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ReadingRail } from "../components/reading-rail";
@@ -89,9 +90,13 @@ export default function Note() {
 			</div>
 			<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
 				<div className="space-y-2">
-					<h2 className="text-xl font-semibold tracking-tight">
+					<LinkableHeading
+						anchorId="thanks-for-reading"
+						label="Thanks for reading"
+						className="text-xl font-semibold tracking-tight"
+					>
 						Thanks for reading.
-					</h2>
+					</LinkableHeading>
 					<p className="text-sm leading-6 text-muted-foreground">
 						Have a thought or a question about this?
 					</p>
