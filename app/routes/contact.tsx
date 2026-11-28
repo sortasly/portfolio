@@ -35,7 +35,7 @@ export default function Contact() {
 				description={config.contact.subtitle}
 			/>
 			<div className="grid items-start gap-8 min-[801px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-				<ContactForm siteKey={siteKey} discordUrl={discordUrl} />
+				<ContactForm siteKey={siteKey} />
 				<aside
 					aria-label="Other ways to connect"
 					className="space-y-8 text-center min-[801px]:text-left"
