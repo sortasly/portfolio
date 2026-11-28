@@ -138,8 +138,11 @@ const config = {
 		],
 		// Add entries such as { label: "Host", value: "Your hardware or provider" }.
 		infrastructure: [],
-		// Add CPU, GPU, RAM, storage, displays, and peripherals here.
-		pc: [],
+		pc: [
+			{ label: "Keyboard", value: "Attack Shark X68 Max" },
+			{ label: "Mouse", value: "Attack Shark X11 Ultra" },
+			{ label: "Headset", value: "RIG R8 (Xbox edition)" },
+		],
 		software: [
 			{
 				name: "GitHub",
