@@ -74,6 +74,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Steam",
+					url: "https://steamcommunity.com/id/sortasly",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/8/83/Steam_icon_logo.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
