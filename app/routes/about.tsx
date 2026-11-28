@@ -118,7 +118,7 @@ export default function About() {
 								<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
 									{config.profile.socials.title}
 								</p>
-								<SocialLinks className="w-full justify-center!" />
+								<SocialLinks iconGrid />
 							</div>
 						</CardContent>
 					</Card>
