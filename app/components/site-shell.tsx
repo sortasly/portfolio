@@ -1,6 +1,4 @@
 import {
-	ArrowRight,
-	ArrowUp,
 	BriefcaseBusiness,
 	House,
 	Mail,
@@ -11,7 +9,6 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
 	NavLink,
-	Link,
 	useLocation,
 	useNavigate,
 	useNavigation,
@@ -20,7 +17,6 @@ import {
 import config from "../../config";
 import type { rootLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
-import { SocialLinks } from "./social-links";
 import {
 	Tooltip,
 	TooltipContent,
@@ -186,7 +182,6 @@ export function SiteShell({
 					}}
 					className={cn(
 						"mx-auto w-full max-w-portfolio flex-1 px-6 pt-4 pb-8 outline-none sm:px-8",
-						location.pathname === "/about" && "min-[1280px]:max-w-[80rem]",
 					)}
 				>
 					{children}
@@ -194,12 +189,7 @@ export function SiteShell({
 						{copiedLink ? "Link copied" : ""}
 					</span>
 				</main>
-				<footer
-					className={cn(
-						"mx-auto mt-12 flex w-[calc(100%_-_3rem)] max-w-[calc(var(--container-portfolio)_-_4rem)] flex-col items-center gap-5 border-t pt-8 pb-[calc(3rem_+_env(safe-area-inset-bottom))] text-center sm:w-[calc(100%_-_4rem)] min-[801px]:flex-row min-[801px]:justify-between min-[801px]:pb-16",
-						location.pathname === "/about" && "min-[1280px]:max-w-[76rem]",
-					)}
-				>
+				<footer className="mx-auto mt-12 w-[calc(100%_-_3rem)] max-w-[calc(var(--container-portfolio)_-_4rem)] border-t pt-8 pb-[calc(3rem_+_env(safe-area-inset-bottom))] text-center sm:w-[calc(100%_-_4rem)] min-[801px]:pb-16">
 					<p className="text-sm text-muted-foreground">
 						© {copyrightYear} {config.footer.copyrightName}
 						<span className="mt-1 block min-[801px]:mt-0 min-[801px]:inline">
@@ -207,30 +197,6 @@ export function SiteShell({
 							/ Built with a little curiosity.
 						</span>
 					</p>
-					<div className="flex flex-wrap items-center justify-center gap-2">
-						{location.pathname === "/" && (
-							<Link
-								to="/contact"
-								viewTransition
-								className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-							>
-								Let&apos;s talk
-								<ArrowRight className="size-4" aria-hidden="true" />
-							</Link>
-						)}
-						<SocialLinks className="[&_a]:border-transparent [&_a]:bg-transparent" />
-						<Link
-							to={{
-								pathname: location.pathname,
-								search: location.search,
-								hash: "#top",
-							}}
-							aria-label="Back to top"
-							className="flex size-10 items-center justify-center rounded-lg hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-						>
-							<ArrowUp className="size-4" aria-hidden="true" />
-						</Link>
-					</div>
 				</footer>
 			</div>
 		</TooltipProvider>
