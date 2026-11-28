@@ -2,6 +2,7 @@ import { ArrowRight, NotebookPen } from "lucide-react";
 import { Suspense } from "react";
 import { Await, Link, useLoaderData } from "react-router";
 import config from "../../config";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { Badge } from "../components/ui/badge";
@@ -52,9 +53,13 @@ export default function Notes() {
 			)}
 			<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
 				<div className="space-y-2">
-					<h2 className="text-xl font-semibold tracking-tight">
+					<LinkableHeading
+						anchorId="explore-the-work"
+						label="More of a hands-on person?"
+						className="text-xl font-semibold tracking-tight"
+					>
 						More of a hands-on person?
-					</h2>
+					</LinkableHeading>
 					<p className="text-sm leading-6 text-muted-foreground">
 						Take a look at the projects behind the notes.
 					</p>
@@ -126,7 +131,13 @@ function NotesList({ notes }: { notes: NoteSummary[] }) {
 					aria-hidden="true"
 					className="size-7 text-muted-foreground"
 				/>
-				<h2 className="text-2xl font-semibold tracking-tight">A fresh page.</h2>
+				<LinkableHeading
+					anchorId="notes-coming-soon"
+					label="A fresh page"
+					className="text-2xl font-semibold tracking-tight"
+				>
+					A fresh page.
+				</LinkableHeading>
 				<p className="max-w-md text-sm leading-7 text-muted-foreground">
 					No notes published just yet. This is where I&apos;ll share small
 					discoveries, development notes, and things learned along the way.

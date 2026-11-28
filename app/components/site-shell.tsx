@@ -8,7 +8,7 @@ import {
 	NotebookPen,
 	UserRound,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
 	NavLink,
 	Link,
@@ -54,6 +54,16 @@ export function SiteShell({
 	const navigate = useNavigate();
 	const pending = useNavigation();
 	const previousPath = useRef(location.pathname);
+	const [copiedLink, setCopiedLink] = useState<HTMLAnchorElement | null>(null);
+	useEffect(() => {
+		if (!copiedLink) return;
+		copiedLink.dataset.copied = "";
+		const timeout = window.setTimeout(() => setCopiedLink(null), 1800);
+		return () => {
+			window.clearTimeout(timeout);
+			delete copiedLink.dataset.copied;
+		};
+	}, [copiedLink]);
 	const copyrightYear =
 		useRouteLoaderData<typeof rootLoader>("root")?.copyrightYear;
 
@@ -157,6 +167,12 @@ export function SiteShell({
 							!target.hash
 						)
 							return;
+						if (anchor.hasAttribute("data-heading-permalink")) {
+							void navigator.clipboard?.writeText(target.href).then(
+								() => setCopiedLink(anchor),
+								() => setCopiedLink(null),
+							);
+						}
 						// Server-rendered Markdown links use the same scroll owner as JSX links.
 						event.preventDefault();
 						void navigate({
@@ -171,6 +187,9 @@ export function SiteShell({
 					)}
 				>
 					{children}
+					<span role="status" className="sr-only">
+						{copiedLink ? "Link copied" : ""}
+					</span>
 				</main>
 				<footer
 					className={cn(

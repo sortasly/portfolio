@@ -1,4 +1,5 @@
 "use client";
+import { LinkableHeading } from "./linkable-heading";
 
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import {
@@ -294,16 +295,19 @@ function ContactFormContent({ siteKey, discordUrl }: ContactFormProps) {
 
 	return (
 		<section
+			id="send-a-message"
 			aria-labelledby={`${id}-title`}
 			className="@container w-full min-w-0 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-8"
 		>
 			<header className="space-y-2 text-center">
-				<h2
+				<LinkableHeading
+					anchorId="send-a-message"
+					label="Send a message"
 					id={`${id}-title`}
 					className="text-2xl font-semibold tracking-tight"
 				>
 					Send a message.
-				</h2>
+				</LinkableHeading>
 				<p className="text-sm leading-relaxed text-muted-foreground">
 					An idea, a question, or just a hello.
 				</p>

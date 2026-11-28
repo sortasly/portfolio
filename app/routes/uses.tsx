@@ -1,54 +1,13 @@
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { type MouseEvent, useEffect, useState } from "react";
 import { Link } from "react-router";
 import config, { type SpecificationGroup, type Tool } from "../../config";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { TechnologyIcon } from "../components/technology-badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { cn } from "../lib/utils";
-
-function SectionHeading({ id, title }: { id: string; title: string }) {
-	const [copied, setCopied] = useState(false);
-
-	useEffect(() => {
-		if (!copied) return;
-		const timeout = window.setTimeout(() => setCopied(false), 1800);
-		return () => window.clearTimeout(timeout);
-	}, [copied]);
-
-	function copyLink(event: MouseEvent<HTMLAnchorElement>) {
-		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-		// Keep the native fragment link usable when clipboard access is unavailable.
-		void navigator.clipboard?.writeText(event.currentTarget.href).then(
-			() => setCopied(true),
-			() => setCopied(false),
-		);
-	}
-
-	return (
-		<div className="group/section-heading relative inline-block max-w-full align-top">
-			<a
-				href={`#${id}`}
-				aria-label={`Copy link to ${title.replace(/\.$/, "")}`}
-				onClick={copyLink}
-				className="absolute inset-y-0 end-full flex items-center rounded pe-2 text-lg font-medium text-muted-foreground transition-opacity hover:text-foreground focus-visible:text-foreground focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover/section-heading:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100"
-			>
-				#
-			</a>
-			<h2 id={`${id}-title`} className="text-2xl font-semibold tracking-tight">
-				{title}
-			</h2>
-			<span
-				role="status"
-				className="pointer-events-none absolute bottom-full start-0 whitespace-nowrap text-xs text-muted-foreground"
-			>
-				{copied ? "Link copied" : ""}
-			</span>
-		</div>
-	);
-}
 
 function ToolTile({ tool }: { tool: Tool }) {
 	const description = tool.description?.trim();
@@ -106,7 +65,14 @@ function ToolSection({
 			className="scroll-mt-[var(--anchor-offset)] space-y-6"
 		>
 			<div className="space-y-2 text-center min-[801px]:text-left">
-				<SectionHeading id={id} title={title} />
+				<LinkableHeading
+					anchorId={id}
+					id={`${id}-title`}
+					label={title}
+					className="text-2xl font-semibold tracking-tight"
+				>
+					{title}
+				</LinkableHeading>
 				<p className="text-sm leading-6 text-muted-foreground">{description}</p>
 			</div>
 			{tools.length > 0 ? (
@@ -146,7 +112,14 @@ function SpecificationSection({
 			className="scroll-mt-[var(--anchor-offset)] space-y-6"
 		>
 			<div className="space-y-2 text-center min-[801px]:text-left">
-				<SectionHeading id={id} title={title} />
+				<LinkableHeading
+					anchorId={id}
+					id={`${id}-title`}
+					label={title}
+					className="text-2xl font-semibold tracking-tight"
+				>
+					{title}
+				</LinkableHeading>
 				<p className="text-sm leading-6 text-muted-foreground">{description}</p>
 			</div>
 			{groups.length > 0 ? (
@@ -155,7 +128,14 @@ function SpecificationSection({
 						{groups.map((group) => (
 							<Card key={group.title} className="min-w-0 py-0 shadow-none">
 								<CardContent className="space-y-3 p-4">
-									<h3 className="text-sm font-semibold">{group.title}</h3>
+									<LinkableHeading
+										as="h3"
+										anchorId={`hardware-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+										label={group.title}
+										className="text-sm font-semibold"
+									>
+										{group.title}
+									</LinkableHeading>
 									<dl className="space-y-3 border-t pt-3">
 										{group.items.map((item) => (
 											<div key={item.label} className="space-y-1">
@@ -233,9 +213,13 @@ export default function Uses() {
 
 				<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
 					<div className="space-y-1">
-						<h2 className="text-lg font-semibold">
+						<LinkableHeading
+							anchorId="building-with-it"
+							label="What am I building with it?"
+							className="text-lg font-semibold"
+						>
 							What am I building with it?
-						</h2>
+						</LinkableHeading>
 						<p className="text-sm text-muted-foreground">
 							Take a look at the tools in practice.
 						</p>

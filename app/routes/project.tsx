@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ProjectBanner } from "../components/project-banner";
@@ -89,12 +90,13 @@ export default function Project() {
 					aria-labelledby="next-project"
 					className="space-y-6 border-t pt-8"
 				>
-					<h2
-						id="next-project"
+					<LinkableHeading
+						anchorId="next-project"
+						label="Keep exploring"
 						className="text-center text-2xl font-semibold tracking-tight min-[801px]:text-left"
 					>
 						Keep exploring.
-					</h2>
+					</LinkableHeading>
 					<div className="mx-auto max-w-2xl min-[801px]:mx-0">
 						<ProjectCard project={related} compact headingLevel={3} />
 					</div>

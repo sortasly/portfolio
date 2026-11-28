@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import config from "../../config";
 import { LiveClock } from "../components/live-clock";
+import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ReadingRail } from "../components/reading-rail";
@@ -159,6 +160,9 @@ export default function About() {
 						className="flex scroll-mt-[var(--anchor-offset)] flex-col gap-8"
 					>
 						<PageHeading
+							anchorId="introduction"
+							anchorLabel="Introduction"
+							headingId="page-title"
 							eyebrow={config.about.title}
 							title={
 								<>
@@ -187,12 +191,14 @@ export default function About() {
 							<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
 								The approach
 							</p>
-							<h2
+							<LinkableHeading
+								anchorId="approach"
+								label="How I like to build"
 								id="approach-title"
 								className="text-2xl font-semibold tracking-tight"
 							>
 								How I like to build.
-							</h2>
+							</LinkableHeading>
 						</div>
 						<ol className="space-y-8">
 							{principles.map((principle) => (
@@ -207,7 +213,14 @@ export default function About() {
 										{principle.number}
 									</span>
 									<div className="space-y-2">
-										<h3 className="font-medium">{principle.title}</h3>
+										<LinkableHeading
+											as="h3"
+											anchorId={`principle-${principle.number}`}
+											label={principle.title}
+											className="font-medium"
+										>
+											{principle.title}
+										</LinkableHeading>
 										<p className="text-base leading-7 text-muted-foreground">
 											{principle.description}
 										</p>
@@ -223,12 +236,14 @@ export default function About() {
 						className="flex scroll-mt-[var(--anchor-offset)] flex-col gap-6 border-t pt-10"
 					>
 						<div className="flex flex-wrap items-center justify-center gap-3 min-[801px]:justify-between">
-							<h2
+							<LinkableHeading
+								anchorId="toolkit"
+								label="My toolkit"
 								id="toolkit-title"
 								className="text-2xl font-semibold tracking-tight"
 							>
 								My toolkit.
-							</h2>
+							</LinkableHeading>
 							{experience && (
 								<Badge variant="outline" className="font-normal">
 									{experience} building
@@ -272,7 +287,13 @@ export default function About() {
 
 					<div className="flex flex-col items-center gap-5 border-t pt-10 min-[801px]:flex-row min-[801px]:justify-between">
 						<div className="space-y-1">
-							<h2 className="text-lg font-semibold">Enough about me.</h2>
+							<LinkableHeading
+								anchorId="enough-about-me"
+								label="Enough about me"
+								className="text-lg font-semibold"
+							>
+								Enough about me.
+							</LinkableHeading>
 							<p className="text-sm text-muted-foreground">
 								Have something you&apos;re working on?
 							</p>

@@ -180,6 +180,76 @@
 }
 
 @layer components {
+	.linkable-heading {
+		position: relative;
+		display: inline-block;
+		max-inline-size: 100%;
+		vertical-align: top;
+	}
+
+	.markdown-linkable-heading {
+		position: relative;
+	}
+
+	main .heading-permalink {
+		position: absolute;
+		inset-block-start: 0;
+		inset-inline-end: 100%;
+		display: inline-grid;
+		place-items: center;
+		min-inline-size: 1.25rem;
+		min-block-size: 1.5rem;
+		padding-inline-end: 0.2rem;
+		color: var(--muted-foreground);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1.5;
+		letter-spacing: normal;
+		text-decoration: none;
+		transition: opacity 150ms;
+	}
+
+	main .heading-permalink::before {
+		content: "#";
+	}
+
+	main .heading-permalink:hover,
+	main .heading-permalink:focus-visible {
+		color: var(--foreground);
+	}
+
+	main .heading-permalink[data-copied]::after {
+		content: "Link copied";
+		position: absolute;
+		z-index: 1;
+		inset-block-end: 100%;
+		inset-inline-start: 100%;
+		padding: 0.1rem 0.4rem;
+		border-radius: 0.25rem;
+		background: var(--background);
+		color: var(--muted-foreground);
+		font-size: 0.75rem;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		main .heading-permalink {
+			opacity: 0;
+		}
+
+		main :is(.linkable-heading, .markdown-linkable-heading):hover > .heading-permalink,
+		main .heading-permalink:is(:focus-visible, [data-copied]) {
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		main .heading-permalink {
+			transition: none;
+		}
+	}
+
 	:is(.markdown, .typeset-article) {
 		--typeset-font-body: var(--font-sans);
 		--typeset-font-heading: var(--font-heading);
