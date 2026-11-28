@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { cn } from "../lib/utils";
 
 export function LinkableHeading({
@@ -18,16 +18,17 @@ export function LinkableHeading({
 	className?: string;
 	wrapperClassName?: string;
 }) {
+	const textId = useId();
 	return (
 		<div className={cn("linkable-heading", wrapperClassName)}>
-			<a
-				className="heading-permalink"
-				href={`#${encodeURIComponent(anchorId)}`}
-				aria-label={`Copy link to ${label.trim().replace(/\.$/, "")}`}
-				data-heading-permalink
-			/>
-			<Heading id={id} className={className}>
-				{children}
+			<Heading id={id} className={className} aria-labelledby={textId}>
+				<a
+					className="heading-permalink"
+					href={`#${encodeURIComponent(anchorId)}`}
+					aria-label={`Copy link to ${label.trim().replace(/\.$/, "")}`}
+					data-heading-permalink
+				/>
+				<span id={textId}>{children}</span>
 			</Heading>
 		</div>
 	);

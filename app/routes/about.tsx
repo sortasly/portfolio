@@ -5,22 +5,14 @@ import { LiveClock } from "../components/live-clock";
 import { LinkableHeading } from "../components/linkable-heading";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
-import { ReadingRail } from "../components/reading-rail";
 import { SiteAvatar } from "../components/site-avatar";
 import { SocialLinks } from "../components/social-links";
-import { TableOfContents } from "../components/table-of-contents";
 import { TechnologyIcon } from "../components/technology-badge";
 import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import type { aboutLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
-
-const contents = [
-	{ id: "introduction", label: "Introduction" },
-	{ id: "approach", label: "How I like to build" },
-	{ id: "toolkit", label: "My toolkit" },
-];
 
 const principles = [
 	{
@@ -89,11 +81,11 @@ export default function About() {
 				path="/about"
 			/>
 			<script type="application/ld+json">{profileJson}</script>
-			<div className="grid gap-12 min-[801px]:grid-cols-[minmax(0,1fr)_12rem] min-[801px]:gap-x-8 min-[1280px]:grid-cols-[16rem_minmax(0,1fr)_12rem] min-[1280px]:gap-x-12">
+			<div className="grid gap-12 min-[801px]:grid-cols-[14rem_minmax(0,1fr)] min-[801px]:gap-x-8 min-[1280px]:grid-cols-[16rem_minmax(0,1fr)] min-[1280px]:gap-x-12">
 				<aside
 					data-profile-rail
 					aria-labelledby="profile-name"
-					className="mx-auto w-full min-w-0 max-w-sm self-start min-[801px]:col-start-1 min-[801px]:row-start-1 min-[1280px]:sticky min-[1280px]:top-[var(--anchor-offset)] min-[1280px]:max-h-[calc(100dvh-var(--anchor-offset)-1rem)] min-[1280px]:overflow-y-auto min-[1280px]:scroll-py-2 min-[1280px]:p-1.5 min-[1280px]:[scrollbar-width:thin]"
+					className="mx-auto w-full min-w-0 max-w-sm self-start min-[1280px]:sticky min-[1280px]:top-[var(--anchor-offset)] min-[1280px]:max-h-[calc(100dvh-var(--anchor-offset)-1rem)] min-[1280px]:overflow-y-auto min-[1280px]:scroll-py-2 min-[1280px]:p-1.5 min-[1280px]:[scrollbar-width:thin]"
 				>
 					<Card className="gap-0 py-0 shadow-none">
 						<CardContent className="flex flex-col items-center px-5 py-6 text-center">
@@ -147,14 +139,7 @@ export default function About() {
 						</CardContent>
 					</Card>
 				</aside>
-				<ReadingRail className="min-[801px]:col-start-2 min-[801px]:row-span-2 min-[801px]:row-start-1 min-[1280px]:col-start-3 min-[1280px]:row-span-1">
-					<TableOfContents
-						items={contents}
-						title="On this page"
-						className="w-full text-center [&_a]:justify-center [&_a]:text-center"
-					/>
-				</ReadingRail>
-				<div className="flex min-w-0 flex-col gap-12 text-center min-[801px]:col-start-1 min-[801px]:row-start-2 min-[801px]:gap-16 min-[801px]:text-left min-[1280px]:col-start-2 min-[1280px]:row-start-1">
+				<div className="flex min-w-0 flex-col gap-12 text-center min-[801px]:gap-16 min-[801px]:text-left">
 					<div
 						id="introduction"
 						className="flex scroll-mt-[var(--anchor-offset)] flex-col gap-8"

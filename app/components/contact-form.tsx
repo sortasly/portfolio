@@ -18,7 +18,6 @@ import { Textarea } from "./ui/textarea";
 
 type ContactFormProps = {
 	siteKey: string;
-	discordUrl: string;
 };
 
 type WidgetSize = "compact" | "flexible";
@@ -40,7 +39,7 @@ export function ContactForm(props: ContactFormProps) {
 	return <ContactFormContent key={siteKey} {...props} siteKey={siteKey} />;
 }
 
-function ContactFormContent({ siteKey, discordUrl }: ContactFormProps) {
+function ContactFormContent({ siteKey }: ContactFormProps) {
 	const id = useId();
 	const mounted = useRef(false);
 	const widget = useRef<TurnstileInstance | null>(null);
@@ -490,8 +489,8 @@ function ContactFormContent({ siteKey, discordUrl }: ContactFormProps) {
 				</div>
 				<noscript>
 					<p className="text-center text-sm text-muted-foreground">
-						Please enable JavaScript to send a message, or use the Discord link
-						below.
+						Please enable JavaScript to send a message, or use the Discord links
+						on this page.
 					</p>
 				</noscript>
 			</form>
@@ -505,19 +504,6 @@ function ContactFormContent({ siteKey, discordUrl }: ContactFormProps) {
 				}`}
 			>
 				{feedback.message}
-			</p>
-			<p className="mt-3 text-center text-sm leading-relaxed text-muted-foreground">
-				Prefer Discord?{" "}
-				<a
-					href={discordUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="rounded-sm text-foreground underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
-				>
-					Contact me on Discord
-					<span className="sr-only"> (opens in a new tab)</span>
-				</a>
-				.
 			</p>
 		</section>
 	);

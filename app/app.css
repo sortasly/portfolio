@@ -187,35 +187,20 @@
 		vertical-align: top;
 	}
 
-	.markdown-linkable-heading {
-		position: relative;
-	}
-
 	main .heading-permalink {
-		position: absolute;
-		inset-block-start: 0;
-		inset-inline-end: 100%;
-		display: inline-grid;
-		place-items: center;
-		min-inline-size: 1.25rem;
-		min-block-size: 1.5rem;
-		padding-inline-end: 0.2rem;
+		position: relative;
+		display: inline-block;
+		min-inline-size: max(1em, 1.5rem);
+		margin-inline-end: 0.2em;
 		color: var(--muted-foreground);
-		font-size: 0.875rem;
-		font-weight: 500;
-		line-height: 1.5;
-		letter-spacing: normal;
+		font: inherit;
+		text-align: center;
 		text-decoration: none;
 		transition: opacity 150ms;
 	}
 
 	main .heading-permalink::before {
 		content: "#";
-	}
-
-	main .heading-permalink:hover,
-	main .heading-permalink:focus-visible {
-		color: var(--foreground);
 	}
 
 	main .heading-permalink[data-copied]::after {
@@ -238,7 +223,7 @@
 			opacity: 0;
 		}
 
-		main :is(.linkable-heading, .markdown-linkable-heading):hover > .heading-permalink,
+		main :is(.linkable-heading:hover, .markdown-linkable-heading:hover) .heading-permalink,
 		main .heading-permalink:is(:focus-visible, [data-copied]) {
 			opacity: 1;
 		}
