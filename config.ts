@@ -136,7 +136,14 @@ const config = {
 				icon: { url: "" },
 			},
 		],
-		infrastructure: [{ label: "Cloud hosting", value: "Railway" }],
+		infrastructure: [
+			{ label: "Cloud hosting", value: "Railway" },
+			{
+				label: "DNS and CDN",
+				value: "Cloudflare",
+				icon: { url: "https://developers.cloudflare.com/favicon.png" },
+			},
+		],
 		pc: [
 			{ label: "Laptop", value: "Acer Nitro V 15 (ANV15-51)" },
 			{ label: "CPU", value: "Intel Core i7-13620H" },
@@ -155,7 +162,7 @@ const config = {
 			{
 				name: "Tabby",
 				description: "My daily terminal for local work and SSH.",
-				icon: { url: "https://raw.githubusercontent.com/Eugeny/tabby/master/build/icons/icon.svg" },
+				icon: { url: "/public/img/tools/tabby.svg" },
 			},
 			{
 				name: "GitHub",
@@ -165,7 +172,23 @@ const config = {
 			{
 				name: "Discord",
 				description: "Community, conversations, and keeping in touch.",
-				icon: { url: "" },
+				icon: {
+					url: "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d7f4ef6498ac018f2c55_Symbol.svg",
+				},
+			},
+			{
+				name: "ChatGPT",
+				description: "An AI assistant for research, planning, and coding.",
+				icon: {
+					url: "https://images.ctfassets.net/j22is2dtoxu1/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE/209767a24aba5afae73781e7133a21ea/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE.png?fm=webp&q=80&w=134",
+				},
+			},
+			{
+				name: "Google Antigravity",
+				description: "An agentic coding workspace for working with Gemini.",
+				icon: {
+					url: "https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg",
+				},
 			},
 		],
 	},

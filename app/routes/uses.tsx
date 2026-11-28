@@ -140,7 +140,18 @@ function SpecificationSection({
 										{item.label}
 									</dt>
 									<dd className="min-w-0 wrap-break-word text-sm font-medium min-[801px]:text-right">
-										{item.value}
+										{item.icon ? (
+											<span className="inline-flex max-w-full items-center gap-2 align-middle">
+												<TechnologyIcon
+													name={item.value}
+													image={item.icon}
+													className="size-5 shrink-0"
+												/>
+												{item.value}
+											</span>
+										) : (
+											item.value
+										)}
 									</dd>
 								</div>
 							))}
