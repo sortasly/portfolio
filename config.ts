@@ -139,6 +139,10 @@ const config = {
 		// Add entries such as { label: "Host", value: "Your hardware or provider" }.
 		infrastructure: [],
 		pc: [
+			{ label: "Laptop", value: "Acer Nitro V 15 (ANV15-51)" },
+			{ label: "CPU", value: "Intel Core i7-13620H" },
+			{ label: "GPU", value: "NVIDIA GeForce RTX 4060 Laptop GPU" },
+			{ label: "Memory", value: "32 GB DDR5" },
 			{ label: "Keyboard", value: "Attack Shark X68 Max" },
 			{ label: "Mouse", value: "Attack Shark X11 Ultra" },
 			{ label: "Headset", value: "RIG R8 (Xbox edition)" },
