@@ -33,6 +33,7 @@ export interface Tool {
 export interface Specification {
 	label: string;
 	value: string;
+	icon?: ImageSource;
 }
 
 export interface SiteConfig {
