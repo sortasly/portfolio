@@ -85,7 +85,7 @@ export default function About() {
 				<aside
 					data-profile-rail
 					aria-labelledby="profile-name"
-					className="mx-auto w-full min-w-0 max-w-sm self-start min-[1280px]:sticky min-[1280px]:top-[var(--anchor-offset)] min-[1280px]:max-h-[calc(100dvh-var(--anchor-offset)-1rem)] min-[1280px]:overflow-y-auto min-[1280px]:scroll-py-2 min-[1280px]:p-1.5 min-[1280px]:[scrollbar-width:thin]"
+					className="mx-auto w-full min-w-0 max-w-sm self-start min-[1280px]:p-1.5"
 				>
 					<Card className="gap-0 py-0 shadow-none">
 						<CardContent className="flex flex-col items-center px-5 py-6 text-center">
