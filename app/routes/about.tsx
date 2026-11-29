@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import config from "../../config";
 import { LiveClock } from "../components/live-clock";
@@ -9,7 +9,7 @@ import { SiteAvatar } from "../components/site-avatar";
 import { SocialLinks } from "../components/social-links";
 import { TechnologyIcon } from "../components/technology-badge";
 import { Badge } from "../components/ui/badge";
-import { buttonVariants } from "../components/ui/button";
+import { Button, buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import type { aboutLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
@@ -131,6 +131,15 @@ export default function About() {
 							</dl>
 
 							<div className="mt-6 flex w-full flex-col items-center gap-3 border-t pt-5">
+								<Button
+									type="button"
+									variant="outline"
+									className="min-h-11 w-full max-w-52"
+									disabled
+								>
+									<Download aria-hidden="true" className="size-4" />
+									Download résumé
+								</Button>
 								<SocialLinks placement="profile" />
 							</div>
 						</CardContent>
