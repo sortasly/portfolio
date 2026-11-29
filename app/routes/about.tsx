@@ -132,7 +132,7 @@ export default function About() {
 
 							<div className="mt-6 flex w-full flex-col items-center gap-3 border-t pt-5">
 								<a
-									href="/public/resume.pdf"
+									href="/public/resume.pdf?v=c0f4feaf"
 									target="_blank"
 									rel="noopener noreferrer"
 									className={cn(
