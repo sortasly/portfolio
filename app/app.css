@@ -524,11 +524,3 @@
 		}
 	}
 }
-
-/* Expanded socials scroll with the page, not inside the profile card. */
-@media (min-width: 1280px) and (min-height: 640px) {
-	[data-profile-rail]:not(:has([data-more-socials][data-expanded="true"])) {
-		position: sticky;
-		top: var(--anchor-offset);
-	}
-}
