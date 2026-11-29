@@ -12,9 +12,11 @@ import { Card, CardContent } from "./ui/card";
 export function ProjectLinks({
 	project,
 	className,
+	compact = false,
 }: {
 	project: Project;
 	className?: string;
+	compact?: boolean;
 }) {
 	const links = [
 		{ url: project.github, label: "Source code" },
@@ -38,7 +40,10 @@ export function ProjectLinks({
 					target="_blank"
 					rel="noopener noreferrer"
 					className={cn(
-						buttonVariants({ variant: "outline" }),
+						buttonVariants({
+							variant: "outline",
+							size: compact ? "sm" : "default",
+						}),
 						"h-auto min-h-11 max-w-full whitespace-normal text-center transition-none",
 					)}
 				>
@@ -53,12 +58,10 @@ export function ProjectLinks({
 
 export function ProjectCard({
 	project,
-
 	headingLevel = 2,
 	priority = false,
 }: {
 	project: Project;
-
 	headingLevel?: 2 | 3;
 	priority?: boolean;
 }) {
@@ -81,18 +84,17 @@ export function ProjectCard({
 						<ProjectBanner
 							project={project}
 							priority={priority}
-							className="aspect-auto h-32 sm:h-36 [&_img]:object-center"
+							crop
+							className="aspect-auto h-32 sm:h-36"
 						/>
 					</Link>
-					<div
-						className="flex flex-1 flex-col gap-3 border-t p-4 text-left sm:p-5"
-					>
-						<div className="min-w-0 space-y-2">
-							<p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
-								<span>{project.category}</span>
-								<span aria-hidden="true">/</span>
-								<span>{project.year}</span>
-							</p>
+					<div className="flex flex-1 flex-col gap-3 border-t p-4 sm:p-5">
+						<p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+							<span>{project.category}</span>
+							<span aria-hidden="true">·</span>
+							<span>{project.year}</span>
+						</p>
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
 							<LinkableHeading
 								as={headingLevel === 3 ? "h3" : "h2"}
 								anchorId={titleId}
@@ -110,41 +112,40 @@ export function ProjectCard({
 							{project.status ? (
 								<Badge
 									variant="secondary"
-									className="h-auto min-h-5 max-w-full whitespace-normal text-center font-normal"
+									className="h-auto min-h-5 max-w-full whitespace-normal font-normal"
 								>
 									{project.status}
 								</Badge>
 							) : null}
 						</div>
-						<div className="flex min-w-0 flex-1 flex-col gap-3">
-							<p className="text-sm leading-6 text-muted-foreground">
-								{project.description}
-							</p>
-							<ul
-								aria-label={`${project.title} technologies and availability`}
-								className="flex flex-wrap gap-2"
-							>
-								{project.tags.map((tag) => (
-									<li key={tag}>
-										<TechnologyBadge name={tag} />
-									</li>
-								))}
-							</ul>
-							<div className="mt-auto flex flex-wrap items-center gap-2">
-								<Link
-									to={path}
-									viewTransition
-									className={cn(
-										buttonVariants({ variant: "ghost" }),
-										"h-auto min-h-11 max-w-full whitespace-normal text-center transition-none",
-									)}
-								>
-									Read about the project
-									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-								</Link>
-								<ProjectLinks project={project} className="justify-start" />
-							</div>
-						</div>
+						<p className="text-sm leading-6 text-muted-foreground">
+							{project.description}
+						</p>
+						<ul
+							aria-label={`${project.title} technologies and availability`}
+							className="flex flex-wrap gap-2"
+						>
+							{project.tags.map((tag) => (
+								<li key={tag}>
+									<TechnologyBadge name={tag} />
+								</li>
+							))}
+						</ul>
+					</div>
+					<div className="flex flex-wrap items-center gap-2 border-t bg-muted/20 px-4 py-2.5 sm:px-5">
+						<Link
+							to={path}
+							viewTransition
+							aria-label={`Read about ${project.title}`}
+							className={cn(
+								buttonVariants({ variant: "secondary", size: "sm" }),
+								"min-h-11",
+							)}
+						>
+							Details
+							<ArrowRight aria-hidden="true" className="size-4" />
+						</Link>
+						<ProjectLinks project={project} className="justify-start" compact />
 					</div>
 				</CardContent>
 			</Card>
