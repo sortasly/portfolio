@@ -131,9 +131,6 @@ export default function About() {
 							</dl>
 
 							<div className="mt-6 flex w-full flex-col items-center gap-3 border-t pt-5">
-								<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
-									{config.profile.socials.title}
-								</p>
 								<SocialLinks placement="profile" />
 							</div>
 						</CardContent>
