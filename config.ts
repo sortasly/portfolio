@@ -98,6 +98,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Roblox",
+					url: "https://www.roblox.com/users/3373171589/profile",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/f/f2/Roblox_%282025%29_%28App_Icon%29.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
