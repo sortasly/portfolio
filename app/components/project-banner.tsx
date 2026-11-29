@@ -4,10 +4,12 @@ import { cn } from "../lib/utils";
 export function ProjectBanner({
 	project,
 	priority = false,
+	crop = false,
 	className,
 }: {
 	project: Pick<Project, "title" | "banner">;
 	priority?: boolean;
+	crop?: boolean;
 	className?: string;
 }) {
 	return (
@@ -24,7 +26,12 @@ export function ProjectBanner({
 					loading={priority ? "eager" : "lazy"}
 					fetchPriority={priority ? "high" : undefined}
 					decoding="async"
-					className="absolute inset-0 block size-full object-scale-down object-[center_bottom]"
+					className={cn(
+						"absolute inset-0 block size-full",
+						crop
+							? "object-cover object-center"
+							: "object-scale-down object-[center_bottom]",
+					)}
 				/>
 			) : null}
 		</div>
