@@ -26,7 +26,7 @@ export default function Projects() {
 				className="text-center min-[801px]:text-left max-[800px]:[&_p]:mx-auto"
 			/>
 			{featured.length ? (
-				<div className="space-y-8">
+				<div className="grid max-w-5xl grid-cols-1 gap-5 md:grid-cols-2">
 					{featured.map((project, index) => (
 						<ProjectCard
 							key={project.slug}
@@ -52,7 +52,6 @@ export default function Projects() {
 							<ProjectCard
 								key={project.slug}
 								project={project}
-								compact
 								headingLevel={3}
 								priority={!featured.length && index === 0}
 							/>
