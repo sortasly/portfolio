@@ -117,98 +117,6 @@ async function scrollDocument(page: Page, top: number) {
 	return destination;
 }
 
-async function stickyPositions(page: Page, rail: Locator) {
-	await scrollDocument(page, 0);
-	await expect(rail).toHaveCSS("position", "sticky");
-	const bounds = await rail.evaluate((element) => {
-		const parent = element.parentElement;
-		if (!parent) throw new Error("The reading rail needs a containing column");
-		const box = element.getBoundingClientRect();
-		const style = getComputedStyle(element);
-		const parentStyle = getComputedStyle(parent);
-		const inset = Number.parseFloat(style.top);
-		if (!Number.isFinite(inset))
-			throw new Error("The sticky reading rail needs a resolved top inset");
-		const parentBottom =
-			parent.getBoundingClientRect().bottom +
-			window.scrollY -
-			Number.parseFloat(parentStyle.paddingBottom) -
-			Number.parseFloat(parentStyle.borderBottomWidth);
-		return {
-			inset,
-			start: Math.max(0, box.top + window.scrollY - inset),
-			end: Math.min(
-				document.documentElement.scrollHeight - window.innerHeight,
-				parentBottom -
-					box.height -
-					inset -
-					Number.parseFloat(style.marginBottom),
-			),
-		};
-	});
-	const anchorOffset = await page
-		.getByRole("main")
-		.evaluate((element) =>
-			Number.parseFloat(getComputedStyle(element).scrollMarginBlockStart),
-		);
-	expect(
-		bounds.inset,
-		"The rail and fragment destinations should share the header-aware offset",
-	).toBe(anchorOffset);
-	const travel = bounds.end - bounds.start;
-	expect(
-		travel,
-		"The rail's containing column must extend far enough for it to stay sticky",
-	).toBeGreaterThan(tolerance * 4);
-	return {
-		inset: bounds.inset,
-		start: bounds.start,
-		end: bounds.end,
-		// Stay away from both the initial flow position and containing-block limit.
-		positions: [
-			bounds.start + travel / 3,
-			bounds.start + (travel * 2) / 3,
-		] as const,
-	};
-}
-
-async function expectPinned(
-	page: Page,
-	rail: Locator,
-	scroll: number,
-	inset: number,
-) {
-	const destination = await scrollDocument(page, scroll);
-	await expect
-		.poll(
-			() =>
-				rail.evaluate(
-					(element, top) => Math.abs(element.getBoundingClientRect().top - top),
-					inset,
-				),
-			{
-				message: "The reading rail should stay pinned while the article moves",
-			},
-		)
-		.toBeLessThanOrEqual(tolerance);
-	const headerBottom = await siteHeader(page).evaluate(
-		(element) => element.getBoundingClientRect().bottom,
-	);
-	const box = await rail.evaluate((element) => ({
-		top: element.getBoundingClientRect().top,
-		bottom: element.getBoundingClientRect().bottom,
-		viewportHeight: window.innerHeight,
-	}));
-	expect(
-		box.top,
-		"The pinned rail must clear the sticky header",
-	).toBeGreaterThanOrEqual(headerBottom - tolerance);
-	expect(
-		box.bottom,
-		"The rail must fit within the viewport",
-	).toBeLessThanOrEqual(box.viewportHeight + tolerance);
-	return destination;
-}
 
 async function expectAnchor(page: Page, route: ReadingPage, section: Section) {
 	await expect(page).toHaveURL(`${route.path}#${section.id}`);
@@ -375,16 +283,28 @@ test("rendered Markdown fragment links preserve pointer and keyboard history ent
 	}
 });
 
-test("About keeps the profile pinned in the wide layout", async ({
+test("About keeps the profile in place when toggling socials after scrolling", async ({
 	page,
 	isMobile,
 }) => {
-	test.skip(isMobile, "The sticky profile belongs to the desktop layout.");
+	test.skip(isMobile, "Exercise the wide layout that previously pinned the card.");
+	await page.setViewportSize({ width: 1440, height: 700 });
 	await openReadingPage(page, about);
 	const profile = page.locator("[data-profile-rail]");
-	const bounds = await stickyPositions(page, profile);
-	for (const position of bounds.positions) {
-		await expectPinned(page, profile, position, bounds.inset);
+	const toggle = profile.locator("[data-more-socials] button");
+	const scroll = await scrollDocument(page, 150);
+	expect(scroll).toBeGreaterThan(0);
+	const top = await profile.evaluate((element) => element.getBoundingClientRect().top);
+
+	for (const expanded of ["true", "false"]) {
+		await toggle.click();
+		await expect(toggle).toHaveAttribute("aria-expanded", expanded);
+		await expectScrollPosition(page, scroll);
+		const currentTop = await profile.evaluate(
+			(element) => element.getBoundingClientRect().top,
+		);
+		expect(Math.abs(currentTop - top)).toBeLessThanOrEqual(tolerance);
+		await expect(profile).toHaveCSS("overflow-y", "visible");
 	}
 });
 

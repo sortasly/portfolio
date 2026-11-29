@@ -36,7 +36,6 @@ export function SocialLinks({
 		<div
 			className={cn("flex w-full flex-col items-center gap-1.5", className)}
 			data-more-socials
-			data-expanded={expanded}
 		>
 			<div className="flex w-full max-w-52 flex-wrap items-center justify-between gap-x-2">
 				<p className="text-xs font-medium tracking-widest text-muted-foreground uppercase">
