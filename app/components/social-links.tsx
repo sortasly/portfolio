@@ -81,6 +81,11 @@ function SocialLinkGroup({
 				const icon = (
 					<ConfigIcon
 						image={social.icon}
+						className={
+							social.platform === "Snapchat"
+								? "[&_img]:rounded-sm [&_img]:bg-[#fffc00]"
+								: undefined
+						}
 						fallback={
 							["GitHub", "Discord"].includes(social.platform) ? (
 								<svg viewBox="0 0 24 24" aria-hidden="true">
