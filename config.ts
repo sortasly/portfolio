@@ -122,6 +122,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "ORCID",
+					url: "https://orcid.org/0009-0000-5255-9939",
+					icon: {
+						url: "/public/img/tools/orcid.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
