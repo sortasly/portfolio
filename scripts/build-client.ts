@@ -1,3 +1,4 @@
+import { unlink } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { ClientAssets } from "../app/lib/content-context";
 
@@ -113,6 +114,34 @@ function assetUrl(artifact: Bun.BuildArtifact) {
 	return `${publicPath}${outputPath.split(sep).map(encodeURIComponent).join("/")}`;
 }
 
+// The CSS bundler inlines font URLs. Publish the existing subsets as hashed
+// files instead so unicode-range can avoid fetching unused subsets on each page.
+async function externalizeFonts(artifact: Bun.BuildArtifact) {
+	const css = await artifact.text();
+	const writes = new Map<string, Uint8Array>();
+	const external = css.replace(
+		/data:(?:font\/woff2|application\/font-woff2);base64,([A-Za-z0-9+/=]+)/g,
+		(_match, base64: string) => {
+			const bytes = Buffer.from(base64, "base64");
+			const hash = new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
+			const name = `font-${hash.slice(0, 20)}.woff2`;
+			writes.set(name, bytes);
+			return `${publicPath}${name}`;
+		},
+	);
+	if (!writes.size) return assetUrl(artifact);
+	const hash = new Bun.CryptoHasher("sha256").update(external).digest("hex");
+	const name = `app-${hash.slice(0, 20)}.css`;
+	await Promise.all([
+		Bun.write(join(clientDirectory, name), external),
+		...Array.from(writes, ([path, bytes]) =>
+			Bun.write(join(clientDirectory, path), bytes),
+		),
+	]);
+	await unlink(artifact.path);
+	return `${publicPath}${name}`;
+}
+
 /** Builds the browser assets before the SSR server starts accepting requests. */
 export async function buildClient(production: boolean): Promise<ClientAssets> {
 	await Promise.all([requireFile(clientEntry), requireFile(stylesheet)]);
@@ -194,7 +223,9 @@ export async function buildClient(production: boolean): Promise<ClientAssets> {
 		);
 	}
 
-	const styles = new Set([assetUrl(css.artifact)]);
+	const styles = new Set([
+		production ? await externalizeFonts(css.artifact) : assetUrl(css.artifact),
+	]);
 	if (javascript.metadata.cssBundle) {
 		const importedStyles = findArtifact(javascript.metadata.cssBundle);
 		if (importedStyles.loader !== "css") {
