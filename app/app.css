@@ -140,6 +140,8 @@
 
 	html {
 		@apply font-sans;
+		/* Scale the rem-based layout together on larger displays; keep default text on small screens. */
+		font-size: clamp(100%, calc(0.25rem + 0.85vw), 225%);
 		scrollbar-gutter: stable;
 	}
 
