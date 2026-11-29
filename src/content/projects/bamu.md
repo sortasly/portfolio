@@ -1,29 +1,15 @@
-## A bot with a purpose. And a personality.
+## Why I built Bamu
 
-bamu is the custom Discord bot behind my community. It brings moderation, support tickets, and everyday automation together in one place, with a little personality along the way.
+My Discord community needed a way to handle moderation, support tickets and recurring tasks without making everything a manual job for staff. I built Bamu to put those workflows in one place.
 
-The project lives at the intersection of two things I enjoy: building backend software and bringing people together.
+## What I built
 
-## Built around the community.
+- **Moderation:** Staff can act on reports, keep a record of cases and review past decisions.
+- **Support tickets:** Members can ask for help in a dedicated space instead of chasing someone in chat.
+- **Community tools:** The bot handles recurring work and powers features like the starboard, where members can highlight posts they enjoy.
 
-A community has a lot of small, recurring needs. bamu brings those pieces into a single, modular TypeScript and Bun codebase.
+Bamu runs on Bun and TypeScript. The Discord bot handles live server actions, while the website gives members a place to read the rules, find events and get help. I keep those responsibilities separate so changes to one part don’t have to spill into the other.
 
-- **Moderation.** Tools to help look after the server and the people in it.
-- **Support tickets.** A dedicated place for members to ask for help.
-- **Automation.** Taking care of repetitive community tasks.
+## What changed
 
-> **The idea**
->
-> Useful tools should make the community easier to run and a nicer place to be.
-
-## Under the hood.
-
-bamu is built with TypeScript and runs on Bun. Its modular structure brings the different community features together without putting every responsibility in the same place.
-
-It's a closed-source project, built specifically for my community. The public place to find out more is the community itself.
-
-## The human side of the project.
-
-Running a community of more than 2000 people gives this project a very real reason to exist. It's software for a place where people game, build things, and hang out.
-
-That makes bamu a particularly personal project: a tool for the community I'm part of, with room to keep improving alongside it.
+Members have a clear place to ask for help, and staff can follow up with the context they need instead of piecing together what happened across chats. The bot is built for this community, so the best way to see where it fits is to [visit the Snibbi community site](https://snibbi.cc/).

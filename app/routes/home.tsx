@@ -44,7 +44,7 @@ export default function Home() {
 	return (
 		<>
 			<PageMeta
-				title="Home"
+				title="Backend Software Developer"
 				description={config.site.description}
 				path="/"
 			/>
