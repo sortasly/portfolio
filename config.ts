@@ -110,7 +110,7 @@ const config = {
 					platform: "Snapchat",
 					url: "https://www.snapchat.com/add/lilsnibbi",
 					icon: {
-						url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Yellow_App_icon.svg",
+						url: "https://storage.rainbrand.com/storage/v1/object/public/public-assets/brand-guidelines/snapchat/snapchat-logo.svg",
 					},
 					profileOnly: true,
 				},
