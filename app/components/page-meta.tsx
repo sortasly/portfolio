@@ -11,9 +11,10 @@ export function PageMeta({
 	path: string;
 	noIndex?: boolean;
 }) {
-	const url = new URL(path, config.site.url).href;
+	const siteUrl = new URL(config.site.url);
+	const url = new URL(path, siteUrl).href;
 	const image = config.site.socialImage;
-	const imageUrl = new URL(image.url, config.site.url).href;
+	const imageUrl = new URL(image.url, siteUrl).href;
 	const pageTitle = `${config.profile.name} | ${title}`;
 	return (
 		<>
@@ -24,6 +25,7 @@ export function PageMeta({
 				content={noIndex ? "noindex, follow" : "index, follow"}
 			/>
 			<meta property="og:type" content="website" />
+			<meta property="og:site_name" content={siteUrl.hostname} />
 			<meta property="og:title" content={pageTitle} />
 			<meta property="og:description" content={description} />
 			<meta property="og:url" content={url} />
