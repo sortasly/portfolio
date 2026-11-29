@@ -22,10 +22,10 @@ const config = {
 		url: "https://sortasly.com",
 		favicon: { url: "/favicon.ico" },
 		socialImage: {
-			url: "/public/img/opengraph.png?v=cooper",
-			alt: "Cooper: Making life easier, one line of code at a time",
+			url: "/public/img/opengraph.png?v=trace",
+			alt: "Cooper, Backend Software Developer at sortasly.com",
 			width: 1200,
-			height: 320,
+			height: 630,
 			type: "image/png",
 		},
 	},

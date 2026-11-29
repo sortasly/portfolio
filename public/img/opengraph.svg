@@ -1,32 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" fill="none">
-	<title>Cooper: Software developer</title>
-	<desc>Making life easier, one line of code at a time. A centered wordmark surrounded by broad, concentric ellipses.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+	<title>Cooper | Backend Software Developer</title>
+	<desc>A charcoal portfolio card with the sortasly.com wordmark and a silver geometric trace.</desc>
 	<defs>
-		<radialGradient id="light" cx=".5" cy=".48" r=".78"><stop stop-color="#292929"/><stop offset="1" stop-color="#0A0A0A"/></radialGradient>
-		<linearGradient id="fade"><stop stop-color="#FFFFFF" stop-opacity=".65"/><stop offset=".38" stop-color="#FFFFFF" stop-opacity=".09"/><stop offset=".62" stop-color="#FFFFFF" stop-opacity=".09"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".65"/></linearGradient>
-		<mask id="edges"><path fill="url(#fade)" d="M0 0h1200v320H0z"/></mask>
-		<pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#FFFFFF" opacity=".045"/></pattern>
-		<linearGradient id="silver" x1="480" y1="90" x2="720" y2="181" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#BBBBBB"/></linearGradient>
+		<radialGradient id="background" cx=".82" cy=".43" r=".72">
+			<stop stop-color="#232527"/>
+			<stop offset="1" stop-color="#101011"/>
+		</radialGradient>
+		<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+			<circle cx="1" cy="1" r="1" fill="#E1E6EC" opacity=".14"/>
+		</pattern>
+		<radialGradient id="grid-fade" cx=".76" cy=".47" r=".68">
+			<stop stop-color="#FFFFFF" stop-opacity=".78"/>
+			<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+		</radialGradient>
+		<mask id="grid-mask">
+			<path fill="url(#grid-fade)" d="M0 0h1200v630H0z"/>
+		</mask>
+		<linearGradient id="contours" x1="762" y1="128" x2="1071" y2="500" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#ACB6C0"/>
+			<stop offset="1" stop-color="#33383E"/>
+		</linearGradient>
+		<linearGradient id="trace" x1="671" y1="497" x2="1030" y2="146" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#818E9B"/>
+			<stop offset=".66" stop-color="#D9E2EA"/>
+			<stop offset="1" stop-color="#A2B0BE"/>
+		</linearGradient>
 	</defs>
-	<path fill="url(#light)" d="M0 0h1200v320H0z"/>
-	<path fill="url(#dots)" d="M0 0h1200v320H0z"/>
-	<g mask="url(#edges)" stroke="#6D6D6D">
-		<ellipse cx="600" cy="160" rx="372" ry="138"/>
-		<ellipse cx="600" cy="160" rx="420" ry="170"/>
-		<ellipse cx="600" cy="160" rx="468" ry="202"/>
-		<ellipse cx="600" cy="160" rx="516" ry="234"/>
-		<ellipse cx="600" cy="160" rx="564" ry="266"/>
-		<ellipse cx="600" cy="160" rx="612" ry="298"/>
-		<ellipse cx="600" cy="160" rx="660" ry="330"/>
+	<path fill="url(#background)" d="M0 0h1200v630H0z"/>
+	<path fill="url(#grid)" mask="url(#grid-mask)" d="M0 0h1200v630H0z"/>
+	<rect x="23.5" y="23.5" width="1153" height="583" rx="18" stroke="#FFFFFF" stroke-opacity=".11"/>
+	<path d="M48 49h13m-13 0v13m1104-13h-13m13 0v13m0 519h-13m13 0v-13m-1104 13h13m-13 0v-13" stroke="#555960" stroke-width="1.5"/>
+	<g stroke="url(#contours)" stroke-width="1.5">
+		<path opacity=".25" d="M740 359q-40-40 0-80l137-137q42-42 84 0l137 137q40 40 0 80l-137 137q-42 42-84 0Z"/>
+		<path opacity=".38" d="M764 354q-35-35 0-70l120-120q35-35 70 0l120 120q35 35 0 70l-120 120q-35 35-70 0Z"/>
+		<path opacity=".52" d="M788 349q-30-30 0-60l101-101q30-30 60 0l101 101q30 30 0 60l-101 101q-30 30-60 0Z"/>
+		<path opacity=".65" d="M812 344q-25-25 0-50l82-82q25-25 50 0l82 82q25 25 0 50l-82 82q-25 25-50 0Z"/>
+		<path opacity=".78" d="M836 339q-20-20 0-40l63-63q20-20 40 0l63 63q20 20 0 40l-63 63q-20 20-40 0Z"/>
+		<path opacity=".90" d="M860 334q-15-15 0-30l44-44q15-15 30 0l44 44q15 15 0 30l-44 44q-15 15-30 0Z"/>
 	</g>
-	<circle cx="228" cy="160" r="3" fill="#898989"/><circle cx="972" cy="160" r="3" fill="#898989"/>
-	<path d="M247 160h76m554 0h76" stroke="#525252" stroke-dasharray="2 6"/>
-	<g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
-		<text x="600" y="59" fill="#969696" font-size="10" letter-spacing="4">FOCUSED ON THE THINGS THAT MATTER</text>
-		<text x="600" y="174" fill="url(#silver)" font-size="98" font-weight="600" letter-spacing="-5">Cooper</text>
-		<text x="600" y="215" fill="#B7B7B7" font-size="19">Making life easier, one line of code at a time</text>
-		<path d="M582 244h36" stroke="#656565"/>
-		<text x="600" y="277" fill="#999999" font-size="12" letter-spacing="1.5">sortasly.com</text>
-	</g>
-	<path d="M.5.5h1199v319H.5z" stroke="#FFFFFF" stroke-opacity=".06"/>
+	<path d="M678 497h50q21 0 36-15l36-36q12-12 12-30v-72q0-25 25-50l82-82q25-25 50 0l33 33" stroke="#131416" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+	<path d="M678 497h50q21 0 36-15l36-36q12-12 12-30v-72q0-25 25-50l82-82q25-25 50 0l33 33" stroke="url(#trace)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+	<circle cx="678" cy="497" r="5" fill="#15171A" stroke="#919EAC" stroke-width="2"/>
+	<circle cx="1002" cy="245" r="5" fill="#D9E2EA"/>
+	<circle cx="919" cy="319" r="25" fill="#17191B" stroke="#697581" stroke-width="1.5"/>
+	<path d="m919 311 8 8-8 8-8-8Z" fill="#E2E8ED"/>
+	<rect x="87" y="128" width="7" height="7" rx="2" fill="#C3CDD6"/>
+	<text x="109" y="138" fill="#BEC6CE" font-family="JetBrains Mono, monospace" font-size="18" letter-spacing="4">PORTFOLIO</text>
+	<text x="78" y="300" fill="#F4F5F6" font-family="Geist, Arial, sans-serif" font-size="138" font-weight="700" letter-spacing="-7">Cooper</text>
+	<text x="87" y="372" fill="#D5D8DC" font-family="Geist, Arial, sans-serif" font-size="35" font-weight="500" letter-spacing="-.65">Backend Software Developer</text>
+	<path d="M88 457h440" stroke="#494D53"/>
+	<text x="87" y="507" fill="#BAC5CE" font-family="JetBrains Mono, monospace" font-size="24" letter-spacing="-.5">sortasly.com</text>
+	<path d="M274 492h12v12m0-12-13 13" stroke="#BAC5CE" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
