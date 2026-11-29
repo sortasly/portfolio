@@ -167,8 +167,8 @@ const config = {
 					"The custom Discord bot behind my community, built for moderation, automation, and a bit of personality.",
 				category: "Community tooling",
 				banner: {
-					url: "/public/img/projects/bamu.svg",
-					alt: "A monochrome illustration of bamu connecting moderation, support tickets, and community automation.",
+					url: "https://cdn.discordapp.com/banners/1125196330646638592/a_4918093124fe06507e4a14718493d41c.webp?size=1024",
+					alt: "Snibbi Discord server banner.",
 				},
 				isFront: true,
 				tags: ["TypeScript", "Bun", "Closed source"],
@@ -183,8 +183,8 @@ const config = {
 					"Open-source, self-hosted license management for software products. I'm rebuilding v2, which is still in development.",
 				category: "Developer tools",
 				banner: {
-					url: "/public/img/projects/keyzori.svg",
-					alt: "A monochrome architecture illustration connecting the Keyzori API to PostgreSQL and Redis.",
+					url: "https://raw.githubusercontent.com/keyzori/Keyzori/main/.github/assets/banner.png",
+					alt: "Keyzori project banner.",
 				},
 				isFront: true,
 				tags: ["TypeScript", "Bun", "Open source"],
