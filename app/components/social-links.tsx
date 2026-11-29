@@ -25,8 +25,8 @@ export function SocialLinks({
 		<div className={cn("flex w-full flex-col items-center gap-2", className)}>
 			<SocialLinkGroup links={firstRow} iconGrid={iconGrid} />
 			{extra.length > 0 && (
-				<details className="group/socials w-full" data-more-socials>
-					<summary className="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:bg-accent/60 hover:text-foreground [&::-webkit-details-marker]:hidden">
+				<details className="group/socials flex w-full flex-col" data-more-socials>
+					<summary className="order-last mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium text-muted-foreground hover:bg-accent/60 hover:text-foreground [&::-webkit-details-marker]:hidden">
 						<span className="group-open/socials:hidden">
 							Show {extra.length} more
 						</span>
@@ -36,7 +36,7 @@ export function SocialLinks({
 							className="size-3.5 group-open/socials:rotate-180 motion-safe:transition-transform"
 						/>
 					</summary>
-					<div className="flex justify-center pt-1">
+					<div className="flex justify-center pb-2">
 						<SocialLinkGroup links={extra} iconGrid />
 					</div>
 				</details>
