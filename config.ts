@@ -273,6 +273,11 @@ const config = {
 				description: "DNS and CDN for my sites.",
 				icon: { url: "https://developers.cloudflare.com/favicon.png" },
 			},
+			{
+				name: "Resend",
+				description: "Email delivery for my apps and services.",
+				icon: { url: "https://cdn.resend.com/brand/resend-icon-white.svg" },
+			},
 		],
 		pc: [
 			{
