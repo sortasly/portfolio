@@ -53,12 +53,12 @@ export function ProjectLinks({
 
 export function ProjectCard({
 	project,
-	compact = false,
+
 	headingLevel = 2,
 	priority = false,
 }: {
 	project: Project;
-	compact?: boolean;
+
 	headingLevel?: 2 | 3;
 	priority?: boolean;
 }) {
@@ -81,22 +81,14 @@ export function ProjectCard({
 						<ProjectBanner
 							project={project}
 							priority={priority}
-							className={cn(
-								"aspect-auto",
-								compact ? "h-36" : "h-40 min-[801px]:h-60",
-							)}
+							className="aspect-auto h-32 sm:h-36 [&_img]:object-center"
 						/>
 					</Link>
 					<div
-						className={cn(
-							"grid flex-1 gap-5 border-t text-center min-[801px]:text-left",
-							compact
-								? "p-5"
-								: "p-6 min-[801px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] min-[801px]:gap-8 min-[801px]:p-8",
-						)}
+						className="flex flex-1 flex-col gap-3 border-t p-4 text-left sm:p-5"
 					>
-						<div className="min-w-0 space-y-3">
-							<p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-xs text-muted-foreground min-[801px]:justify-start">
+						<div className="min-w-0 space-y-2">
+							<p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
 								<span>{project.category}</span>
 								<span aria-hidden="true">/</span>
 								<span>{project.year}</span>
@@ -105,10 +97,7 @@ export function ProjectCard({
 								as={headingLevel === 3 ? "h3" : "h2"}
 								anchorId={titleId}
 								label={project.title}
-								className={cn(
-									"font-semibold tracking-tight wrap-break-word",
-									compact ? "text-2xl" : "text-3xl",
-								)}
+								className="wrap-break-word text-2xl font-semibold tracking-tight"
 							>
 								<Link
 									to={path}
@@ -127,13 +116,13 @@ export function ProjectCard({
 								</Badge>
 							) : null}
 						</div>
-						<div className="flex min-w-0 flex-col gap-5">
-							<p className="text-sm leading-7 text-muted-foreground">
+						<div className="flex min-w-0 flex-1 flex-col gap-3">
+							<p className="text-sm leading-6 text-muted-foreground">
 								{project.description}
 							</p>
 							<ul
 								aria-label={`${project.title} technologies and availability`}
-								className="flex flex-wrap justify-center gap-2 min-[801px]:justify-start"
+								className="flex flex-wrap gap-2"
 							>
 								{project.tags.map((tag) => (
 									<li key={tag}>
@@ -141,7 +130,7 @@ export function ProjectCard({
 									</li>
 								))}
 							</ul>
-							<div className="mt-auto flex justify-center min-[801px]:justify-start">
+							<div className="mt-auto flex flex-wrap items-center gap-2">
 								<Link
 									to={path}
 									viewTransition
@@ -153,8 +142,8 @@ export function ProjectCard({
 									Read about the project
 									<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
 								</Link>
+								<ProjectLinks project={project} className="justify-start" />
 							</div>
-							<ProjectLinks project={project} />
 						</div>
 					</div>
 				</CardContent>

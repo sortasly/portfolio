@@ -80,7 +80,7 @@ export default function Project() {
 						Keep exploring.
 					</LinkableHeading>
 					<div className="mx-auto max-w-2xl min-[801px]:mx-0">
-						<ProjectCard project={related} compact headingLevel={3} />
+						<ProjectCard project={related} headingLevel={3} />
 					</div>
 				</section>
 			) : null}
