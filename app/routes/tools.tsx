@@ -178,6 +178,13 @@ export default function Tools() {
 				/>
 
 				<div className="flex min-w-0 flex-col gap-14 min-[801px]:gap-16">
+					<SpecificationSection
+						id="pc"
+						title="My PC & hardware."
+						description="The machine, peripherals, and setup at my desk."
+						groups={config.uses.pc}
+						emptyMessage="PC and hardware specifications haven't been added yet."
+					/>
 					<ToolSection
 						id="languages"
 						title="Languages."
@@ -189,13 +196,6 @@ export default function Tools() {
 						title="Development tools."
 						description="The runtimes, databases, and tools in my stack."
 						tools={config.uses.development}
-					/>
-					<SpecificationSection
-						id="pc"
-						title="My PC & hardware."
-						description="The machine, peripherals, and setup at my desk."
-						groups={config.uses.pc}
-						emptyMessage="PC and hardware specifications haven't been added yet."
 					/>
 					<ToolSection
 						id="infrastructure"
