@@ -106,6 +106,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "Snapchat",
+					url: "https://www.snapchat.com/add/lilsnibbi",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/2/2f/Yellow_App_icon.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
