@@ -10,6 +10,10 @@ export type {
 	Tool,
 } from "./src/config-types";
 
+const chatGptIcon = {
+	url: "https://images.ctfassets.net/j22is2dtoxu1/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE/209767a24aba5afae73781e7133a21ea/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE.png?fm=webp&q=80&w=134",
+};
+
 const config = {
 	site: {
 		title: "Cooper - Software Developer",
@@ -128,6 +132,12 @@ const config = {
 					icon: {
 						url: "/public/img/tools/orcid.svg",
 					},
+					profileOnly: true,
+				},
+				{
+					platform: "ChatGPT",
+					url: "https://chatgpt.com/u/sortasly",
+					icon: chatGptIcon,
 					profileOnly: true,
 				},
 			],
@@ -314,9 +324,7 @@ const config = {
 			{
 				name: "ChatGPT",
 				description: "An AI assistant for research, planning, and coding.",
-				icon: {
-					url: "https://images.ctfassets.net/j22is2dtoxu1/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE/209767a24aba5afae73781e7133a21ea/lbas_img_cRbCKaPW8GaP5T1rYjX-G58CKlueHTeWOki46q8KSnE.png?fm=webp&q=80&w=134",
-				},
+				icon: chatGptIcon,
 			},
 			{
 				name: "OpenCode",
