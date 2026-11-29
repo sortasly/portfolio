@@ -114,6 +114,14 @@ const config = {
 					},
 					profileOnly: true,
 				},
+				{
+					platform: "X",
+					url: "https://x.com/sortasly",
+					icon: {
+						url: "/public/img/tools/x.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
