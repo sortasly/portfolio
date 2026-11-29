@@ -524,3 +524,8 @@
 		}
 	}
 }
+
+/* Expanding the profile must not move the document's scroll position. */
+html:has([data-profile-rail]) {
+	overflow-anchor: none;
+}
