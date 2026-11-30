@@ -127,6 +127,14 @@ const config = {
 					profileOnly: true,
 				},
 				{
+					platform: "TikTok",
+					url: "https://www.tiktok.com/@sortasly_",
+					icon: {
+						url: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Tiktok_icon.svg",
+					},
+					profileOnly: true,
+				},
+				{
 					platform: "ORCID",
 					url: "https://orcid.org/0009-0000-5255-9939",
 					icon: {
