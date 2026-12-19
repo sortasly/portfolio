@@ -1,10 +1,14 @@
 import { ArrowLeft } from "lucide-react";
+import { useRef } from "react";
 import { Link, useLoaderData } from "react-router";
+import { ArticlePagination } from "../components/article-pagination";
 import { LinkableHeading } from "../components/linkable-heading";
+import { MarkdownCodeCopy } from "../components/markdown-code-copy";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
 import { ProjectBanner } from "../components/project-banner";
 import { ProjectCard, ProjectLinks } from "../components/project-card";
+import { ReadingProgress } from "../components/reading-rail";
 import { TechnologyBadge } from "../components/technology-badge";
 import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
@@ -12,10 +16,13 @@ import type { projectLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
 
 export default function Project() {
-	const { project, related } = useLoaderData<typeof projectLoader>();
+	const { project, related, previous, next } =
+		useLoaderData<typeof projectLoader>();
+	const articleRef = useRef<HTMLDivElement | null>(null);
 
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">
+			<ReadingProgress />
 			<PageMeta
 				title={project.title}
 				description={project.description}
@@ -62,15 +69,23 @@ export default function Project() {
 				className="mx-auto w-full min-w-0 max-w-[70ch]"
 			>
 				<div
+					ref={articleRef}
 					className="markdown min-w-0 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_.table-scroll]:max-w-full [&_.table-scroll]:overflow-x-auto"
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: Project bodies are locally authored HTML processed by the server content loader.
 					dangerouslySetInnerHTML={{ __html: project.html }}
 				/>
+				<MarkdownCodeCopy containerRef={articleRef} contentKey={project.slug} />
 			</article>
+			<ArticlePagination
+				previous={previous}
+				next={next}
+				ariaLabel="Project navigation"
+				basePath="/projects"
+			/>
 			{related ? (
 				<section
 					aria-labelledby="next-project"
-					className="space-y-6 border-t pt-8"
+					className="space-y-6 border-t pt-8 print:hidden"
 				>
 					<LinkableHeading
 						anchorId="next-project"
