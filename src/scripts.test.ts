@@ -8,10 +8,10 @@ describe("script proxy handler", () => {
 	test("rejects unsupported methods and invalid script names without fetching", async () => {
 		let calls = 0;
 		const handle = createScriptHandler({
-			fetcher: (async () => {
+			fetcher: async () => {
 				calls++;
 				return new Response("echo ok");
-			}) as typeof fetch,
+			},
 		});
 
 		const post = await handle(
@@ -46,11 +46,11 @@ describe("script proxy handler", () => {
 		let calls = 0;
 		const scriptBody = "#!/usr/bin/env bash\necho hello\n";
 		const handle = createScriptHandler({
-			fetcher: (async () => {
+			fetcher: async () => {
 				calls++;
 				await Bun.sleep(10);
 				return new Response(scriptBody);
-			}) as typeof fetch,
+			},
 		});
 
 		const [first, second] = await Promise.all([
@@ -98,7 +98,7 @@ describe("script proxy handler", () => {
 
 	test("rejects oversized scripts via content-length pre-check and streaming cap", async () => {
 		const handle = createScriptHandler({
-			fetcher: (async (input) => {
+			fetcher: async (input) => {
 				if (String(input).endsWith("declared.sh")) {
 					return new Response("small", {
 						headers: { "content-length": String(600 * 1024) },
@@ -112,7 +112,7 @@ describe("script proxy handler", () => {
 					},
 				});
 				return new Response(stream);
-			}) as typeof fetch,
+			},
 		});
 
 		const declared = await handle("declared.sh", get("declared.sh"));
@@ -130,13 +130,13 @@ describe("script proxy handler", () => {
 		const handle = createScriptHandler({
 			now: () => time,
 			maxCacheEntries: 2,
-			fetcher: (async (input) => {
+			fetcher: async (input) => {
 				const name = String(input).split("/").pop() ?? "";
 				seen.push(name);
 				if (name === "missing.sh") return new Response("nope", { status: 404 });
 				if (name === "error.sh") return new Response("boom", { status: 500 });
 				return new Response(`echo ${name}`);
-			}) as typeof fetch,
+			},
 		});
 
 		expect((await handle("missing.sh", get("missing.sh"))).status).toBe(404);

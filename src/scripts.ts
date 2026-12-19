@@ -17,8 +17,13 @@ const FETCH_TIMEOUT_MS = 5_000;
 const MAX_BYTES = 512 * 1024;
 const MAX_CACHE_ENTRIES = 128;
 
+export type ScriptFetcher = (
+	input: string | URL | Request,
+	init?: RequestInit,
+) => Promise<Response>;
+
 export interface ScriptHandlerOptions {
-	fetcher?: typeof fetch;
+	fetcher?: ScriptFetcher;
 	now?: () => number;
 	maxCacheEntries?: number;
 }
