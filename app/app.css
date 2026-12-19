@@ -531,3 +531,128 @@
 html:has([data-profile-rail]) {
 	overflow-anchor: none;
 }
+
+@media print {
+	@page {
+		margin: 1.5cm;
+	}
+
+	:root,
+	.dark {
+		color-scheme: light;
+		--background: #ffffff;
+		--foreground: #111111;
+		--card: #ffffff;
+		--card-foreground: #111111;
+		--popover: #ffffff;
+		--popover-foreground: #111111;
+		--primary: #111111;
+		--primary-foreground: #ffffff;
+		--secondary: #f4f4f5;
+		--secondary-foreground: #111111;
+		--muted: #f4f4f5;
+		--muted-foreground: #444444;
+		--accent: #f4f4f5;
+		--accent-foreground: #111111;
+		--border: #d4d4d8;
+		--input: #d4d4d8;
+		--ring: #111111;
+	}
+
+	html {
+		font-size: 11pt;
+		background: #ffffff;
+		color: #111111;
+		scrollbar-gutter: auto;
+	}
+
+	body {
+		min-block-size: auto;
+		background: #ffffff;
+		color: #111111;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	/* Hide site chrome, navigation, interactive overlays, and print-irrelevant UI. */
+	.site-backdrop,
+	header:has(> nav[aria-label="Main navigation"]),
+	footer:not(article footer):not(section footer),
+	a[href="#main"],
+	[data-reading-rail],
+	[data-reading-progress],
+	.heading-permalink,
+	.code-copy-button,
+	[data-command-trigger],
+	[data-command-palette],
+	[data-modal],
+	[role="dialog"],
+	[data-print-hidden] {
+		display: none;
+	}
+
+	#main {
+		max-inline-size: none;
+		padding: 0;
+		margin: 0;
+		overflow: visible;
+	}
+
+	[data-profile-rail] {
+		position: static;
+		max-inline-size: none;
+	}
+
+	[data-slot="card"],
+	[data-profile-rail] > div {
+		box-shadow: none;
+		border-color: #d4d4d8;
+		break-inside: avoid;
+	}
+
+	/* Expand collapsible tool disclosures when printing. */
+	[data-tool-disclosure]::details-content {
+		display: block;
+		block-size: auto;
+		opacity: 1;
+		overflow: visible;
+		content-visibility: visible;
+	}
+
+	/* Ensure readable contrast, clean pagination, and no clipping. */
+	p {
+		orphans: 3;
+		widows: 3;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		break-after: avoid;
+	}
+
+	section,
+	figure,
+	table,
+	.callout,
+	.stack-diagram,
+	.code-block,
+	pre {
+		break-inside: avoid;
+	}
+
+	.table-scroll,
+	.typeset-scroll {
+		overflow: visible;
+		border-color: #d4d4d8;
+	}
+
+	:is(.markdown, .typeset-article) {
+		max-inline-size: none;
+	}
+
+	a {
+		color: #111111;
+	}
+}
