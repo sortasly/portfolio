@@ -15,36 +15,61 @@ import {
 	contentContext,
 	type ContentService,
 } from "../app/lib/content-context";
+import { NonceContext } from "../app/lib/nonce-context";
 import { routes } from "../app/router";
 import config from "../config";
 import { buildClient, loadClientAssets } from "../scripts/build-client";
+import { computePublicAssetHashes, getPublicAssetVersion } from "./assets";
 import { createContactHandler, redisLimiter } from "./contact";
-import { etagMatches, securityHeaders } from "./http";
+import {
+	appendVary,
+	COMPRESSION_MIN_BYTES,
+	compressBuffer,
+	compressStream,
+	compressTextResponse,
+	encodingEtag,
+	etagMatches,
+	isCompressibleContentType,
+	negotiateEncoding,
+	securityHeaders,
+} from "./http";
+import { createLiveStatusHandler } from "./live-status";
 import { handleScript } from "./scripts";
 
 type ContactHandler = (request: Request, peerIp: string) => Promise<Response>;
+type LiveStatusHandler = (request?: Request) => Promise<Response>;
 
 export interface ServerOptions {
 	port?: number;
 	production?: boolean;
 	assets?: ClientAssets;
+	publicAssets?: Record<string, string>;
 	content?: ContentService;
 	contact?: ContactHandler;
+	liveStatus?: LiveStatusHandler;
 }
 
-const documentContentSecurityPolicy = [
-	"default-src 'self'",
-	"base-uri 'self'",
-	"form-action 'self'",
-	"frame-ancestors 'none'",
-	"object-src 'none'",
-	"script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
-	"style-src 'self' 'unsafe-inline'",
-	"font-src 'self'",
-	"img-src 'self' data: https:",
-	"connect-src 'self' https://challenges.cloudflare.com",
-	"frame-src https://challenges.cloudflare.com",
-].join("; ");
+function generateNonce(): string {
+	const bytes = new Uint8Array(16);
+	crypto.getRandomValues(bytes);
+	return Buffer.from(bytes).toString("base64");
+}
+
+function buildDocumentContentSecurityPolicy(nonce: string): string {
+	return [
+		"default-src 'self'",
+		"base-uri 'self'",
+		"form-action 'self'",
+		"frame-ancestors 'none'",
+		"object-src 'none'",
+		`script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com`,
+		"style-src 'self' 'unsafe-inline'",
+		"font-src 'self'",
+		"img-src 'self' data: https:",
+		"connect-src 'self' https://challenges.cloudflare.com",
+		"frame-src 'self' https://challenges.cloudflare.com",
+	].join("; ");
+}
 const staticHandler = createStaticHandler(routes);
 
 function escapeXml(value: string) {
@@ -72,14 +97,12 @@ function text(
 	body: string | null,
 	status = 200,
 	extraHeaders: Record<string, string> = {},
+	request?: Request,
 ) {
-	return new Response(body, {
-		status,
-		headers: {
-			...securityHeaders,
-			"content-type": "text/plain; charset=utf-8",
-			...extraHeaders,
-		},
+	return compressTextResponse(request, body, status, {
+		...securityHeaders,
+		"content-type": "text/plain; charset=utf-8",
+		...extraHeaders,
 	});
 }
 
@@ -99,10 +122,11 @@ function resolvePort(value: string | undefined): number {
 	return parsed;
 }
 
-function json(value: unknown, status = 200) {
-	return Response.json(value, {
-		status,
-		headers: { ...securityHeaders, "cache-control": "no-store" },
+function json(value: unknown, status = 200, request?: Request) {
+	return compressTextResponse(request, JSON.stringify(value), status, {
+		...securityHeaders,
+		"cache-control": "no-store",
+		"content-type": "application/json; charset=utf-8",
 	});
 }
 
@@ -130,15 +154,15 @@ async function assetResponse(
 	directory: string,
 	prefix: string,
 	immutable: boolean,
+	publicAssets?: Record<string, string>,
 ) {
 	if (request.method !== "GET" && request.method !== "HEAD") {
 		return text("Method not allowed", 405, { allow: "GET, HEAD" });
 	}
+	const url = new URL(request.url);
 	let pathname: string;
 	try {
-		pathname = decodeURIComponent(
-			new URL(request.url).pathname.slice(prefix.length),
-		);
+		pathname = decodeURIComponent(url.pathname.slice(prefix.length));
 	} catch {
 		return text("Invalid asset path", 400);
 	}
@@ -169,25 +193,66 @@ async function assetResponse(
 		}
 		throw error;
 	}
-	const etag = `W/"${fileStat.size.toString(16)}-${Math.trunc(fileStat.mtimeMs).toString(16)}"`;
-	const headers = {
+
+	const isPublic = prefix === "/public/";
+	let effectiveImmutable = immutable;
+	if (isPublic && publicAssets) {
+		const encodedWebPath =
+			prefix + pathname.split("/").map(encodeURIComponent).join("/");
+		const expectedVersion = getPublicAssetVersion(encodedWebPath, publicAssets);
+		const requestedVersion = url.searchParams.get("v");
+		if (expectedVersion && requestedVersion === expectedVersion) {
+			effectiveImmutable = true;
+		}
+	}
+
+	const file = Bun.file(filename);
+	const baseEtag = `W/"${fileStat.size.toString(16)}-${Math.trunc(fileStat.mtimeMs).toString(16)}"`;
+	const headers = new Headers({
 		...securityHeaders,
-		"cache-control": immutable
+		"cache-control": effectiveImmutable
 			? "public, max-age=31536000, immutable"
 			: "public, max-age=0, must-revalidate",
-		etag,
-	};
+	});
+	// Allow same-origin framing of public PDFs for the inline resume viewer modal.
+	if (isPublic && pathname.toLowerCase().endsWith(".pdf")) {
+		headers.set("x-frame-options", "SAMEORIGIN");
+		headers.set("content-security-policy", "frame-ancestors 'self'");
+	}
+
+	const compressible =
+		isCompressibleContentType(file.type) &&
+		fileStat.size >= COMPRESSION_MIN_BYTES;
+	const encoding = compressible
+		? negotiateEncoding(request.headers.get("accept-encoding"))
+		: null;
+	if (compressible) {
+		appendVary(headers, "Accept-Encoding");
+	}
+	const etag = encoding ? encodingEtag(baseEtag, encoding) : baseEtag;
+	headers.set("etag", etag);
+
 	if (etagMatches(request.headers.get("if-none-match"), etag)) {
 		return new Response(null, { status: 304, headers });
 	}
-	const file = Bun.file(filename);
-	return new Response(request.method === "HEAD" ? null : file, {
-		headers: {
-			...headers,
-			"content-type": file.type,
-			"content-length": String(fileStat.size),
-		},
-	});
+
+	headers.set("content-type", file.type);
+	if (request.method === "HEAD") {
+		headers.set("etag", baseEtag);
+		headers.set("content-length", String(fileStat.size));
+		return new Response(null, { headers });
+	}
+	if (encoding) {
+		const compressed = compressBuffer(
+			new Uint8Array(await file.arrayBuffer()),
+			encoding,
+		);
+		headers.set("content-encoding", encoding);
+		headers.set("content-length", String(compressed.byteLength));
+		return new Response(compressed, { headers });
+	}
+	headers.set("content-length", String(fileStat.size));
+	return new Response(file, { headers });
 }
 
 async function documentResponse(request: Request, content: ContentService) {
@@ -196,9 +261,10 @@ async function documentResponse(request: Request, content: ContentService) {
 	const context = await staticHandler.query(request, { requestContext });
 	if (context instanceof Response) return withSecurityHeaders(context);
 
+	const nonce = generateNonce();
 	const headers = new Headers({
 		...securityHeaders,
-		"content-security-policy": documentContentSecurityPolicy,
+		"content-security-policy": buildDocumentContentSecurityPolicy(nonce),
 		"content-type": "text/html; charset=utf-8",
 		"cache-control": "no-store",
 	});
@@ -211,16 +277,21 @@ async function documentResponse(request: Request, content: ContentService) {
 			});
 		}
 	}
-	if (request.method === "HEAD")
+	appendVary(headers, "Accept-Encoding");
+	if (request.method === "HEAD") {
 		return new Response(null, { status: context.statusCode, headers });
+	}
 
 	let status = context.statusCode;
 	const router = createStaticRouter(staticHandler.dataRoutes, context);
 	const body = await renderToReadableStream(
 		<StrictMode>
-			<StaticRouterProvider router={router} context={context} />
+			<NonceContext.Provider value={nonce}>
+				<StaticRouterProvider router={router} context={context} nonce={nonce} />
+			</NonceContext.Provider>
 		</StrictMode>,
 		{
+			nonce,
 			signal: AbortSignal.any([request.signal, AbortSignal.timeout(10_000)]),
 			onError(error) {
 				status = 500;
@@ -229,6 +300,16 @@ async function documentResponse(request: Request, content: ContentService) {
 		},
 	);
 	if (isbot(request.headers.get("user-agent") ?? "")) await body.allReady;
+
+	const encoding =
+		request.method === "GET"
+			? negotiateEncoding(request.headers.get("accept-encoding"))
+			: null;
+	if (encoding) {
+		headers.set("content-encoding", encoding);
+		headers.delete("content-length");
+		return new Response(compressStream(body, encoding), { status, headers });
+	}
 	return new Response(body, { status, headers });
 }
 
@@ -237,8 +318,12 @@ export async function startServer(options: ServerOptions = {}) {
 	const assets =
 		options.assets ??
 		(production ? await loadClientAssets() : await buildClient(false));
-	const content = options.content ?? createContentService(assets);
+	const publicAssets =
+		options.publicAssets ?? (await computePublicAssetHashes("./public"));
+	const content =
+		options.content ?? createContentService(assets, publicAssets);
 	const contact = options.contact ?? createContact();
+	const liveStatus = options.liveStatus ?? createLiveStatusHandler();
 
 	return Bun.serve({
 		port: options.port ?? resolvePort(Bun.env.PORT),
@@ -250,12 +335,18 @@ export async function startServer(options: ServerOptions = {}) {
 				POST: (request, server) =>
 					contact(request, server.requestIP(request)?.address ?? ""),
 			},
-			"/api/config": { GET: () => json(config) },
+			"/api/live-status": {
+				GET: (request) => liveStatus(request),
+				HEAD: (request) => liveStatus(request),
+			},
+			"/api/config": { GET: (request) => json(config, 200, request) },
 			"/api/content/bootstrap": {
-				GET: async (request) => json(await content.bootstrap(request.signal)),
+				GET: async (request) =>
+					json(await content.bootstrap(request.signal), 200, request),
 			},
 			"/api/content/projects": {
-				GET: async (request) => json(await content.projects(request.signal)),
+				GET: async (request) =>
+					json(await content.projects(request.signal), 200, request),
 			},
 			"/api/content/projects/:slug": {
 				GET: async (request) => {
@@ -264,26 +355,30 @@ export async function startServer(options: ServerOptions = {}) {
 						request.signal,
 					);
 					return project
-						? json(project)
-						: json({ message: "Project not found" }, 404);
+						? json(project, 200, request)
+						: json({ message: "Project not found" }, 404, request);
 				},
 			},
 			"/api/content/notes": {
-				GET: async (request) => json(await content.notes(request.signal)),
+				GET: async (request) =>
+					json(await content.notes(request.signal), 200, request),
 			},
 			"/api/content/notes/:slug": {
 				GET: async (request) => {
 					const note = await content.note(request.params.slug, request.signal);
-					return note ? json(note) : json({ message: "Note not found" }, 404);
+					return note
+						? json(note, 200, request)
+						: json({ message: "Note not found" }, 404, request);
 				},
 			},
 			"/api/content/contact": {
-				GET: async (request) => json(await content.contact(request.signal)),
+				GET: async (request) =>
+					json(await content.contact(request.signal), 200, request),
 			},
 			"/assets/*": (request) =>
 				assetResponse(request, "./build/client", "/assets/", production),
 			"/public/*": (request) =>
-				assetResponse(request, "./public", "/public/", false),
+				assetResponse(request, "./public", "/public/", false, publicAssets),
 			"/scripts/*": (request) =>
 				handleScript(
 					new URL(request.url).pathname.slice("/scripts/".length),
@@ -314,9 +409,12 @@ export async function startServer(options: ServerOptions = {}) {
 				const token = Bun.env.CF_TEMP_TOKEN ?? "";
 				if (!token)
 					return text("Not found", 404, { "cache-control": "no-store" });
-				return text(request.method === "HEAD" ? null : token, 200, {
-					"cache-control": "no-store",
-				});
+				return text(
+					request.method === "HEAD" ? null : token,
+					200,
+					{ "cache-control": "no-store" },
+					request,
+				);
 			},
 			"/index.html": (request) =>
 				redirectResponse(`/${new URL(request.url).search}`),
@@ -329,6 +427,7 @@ export async function startServer(options: ServerOptions = {}) {
 						: `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.site.url).href}\n`,
 					200,
 					{ "cache-control": "public, max-age=300" },
+					request,
 				),
 			"/sitemap.xml": async (request) => {
 				const notes = await content.notes(request.signal);
@@ -350,13 +449,16 @@ export async function startServer(options: ServerOptions = {}) {
 					)
 					.join("");
 				const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
-				return new Response(request.method === "HEAD" ? null : body, {
-					headers: {
+				return compressTextResponse(
+					request,
+					request.method === "HEAD" ? null : body,
+					200,
+					{
 						...securityHeaders,
 						"cache-control": "public, max-age=300",
 						"content-type": "application/xml; charset=utf-8",
 					},
-				});
+				);
 			},
 		},
 		fetch: (request) => documentResponse(request, content),
