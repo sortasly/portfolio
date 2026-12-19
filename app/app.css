@@ -576,7 +576,7 @@ html:has([data-profile-rail]) {
 
 	/* Hide site chrome, navigation, interactive overlays, and print-irrelevant UI. */
 	.site-backdrop,
-	header:has(> nav[aria-label="Main navigation"]),
+	header:has(nav[aria-label="Main navigation"]),
 	footer:not(article footer):not(section footer),
 	a[href="#main"],
 	[data-reading-rail],
