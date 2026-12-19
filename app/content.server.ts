@@ -19,7 +19,10 @@ export async function renderProjectContent(source: string) {
 	};
 }
 
-export function createContentService(assets: ClientAssets): ContentService {
+export function createContentService(
+	assets: ClientAssets,
+	publicAssets: Record<string, string> = {},
+): ContentService {
 	const projects: Project[] = config.projects.list;
 	const contactSiteKey = Bun.env.TURNSTILE_SITE_KEY?.trim() ?? "";
 	const projectArticles = new Map<string, Promise<ProjectContent>>();
@@ -35,6 +38,7 @@ export function createContentService(assets: ClientAssets): ContentService {
 			signal?.throwIfAborted();
 			return {
 				assets,
+				publicAssets,
 				contactSiteKey,
 				copyrightYear: Number(
 					new Intl.DateTimeFormat("en-AU", {
@@ -67,6 +71,11 @@ export function createContentService(assets: ClientAssets): ContentService {
 						related:
 							projects.length > 1
 								? (projects[(index + 1) % projects.length] ?? null)
+								: null,
+						previous: index > 0 ? (projects[index - 1] ?? null) : null,
+						next:
+							index < projects.length - 1
+								? (projects[index + 1] ?? null)
 								: null,
 					};
 				})().catch((error) => {
