@@ -1,6 +1,7 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Star, Tag } from "lucide-react";
 import { Link } from "react-router";
 import type { Project } from "../../config";
+import { useLiveStatus } from "../lib/live-status.client";
 import { cn } from "../lib/utils";
 import { LinkableHeading } from "./linkable-heading";
 import { ProjectBanner } from "./project-banner";
@@ -53,6 +54,35 @@ export function ProjectLinks({
 				</a>
 			))}
 		</div>
+	);
+}
+
+function KeyzoriLiveSignal() {
+	const live = useLiveStatus()?.keyzori;
+	if (!live || (live.stars === null && !live.latestRelease)) return null;
+	return (
+		<>
+			{live.stars !== null ? (
+				<Badge
+					variant="outline"
+					className="h-auto min-h-5 gap-1 font-mono text-[11px] font-normal tabular-nums"
+					aria-label={`${live.stars} GitHub stars`}
+				>
+					<Star className="size-3" aria-hidden="true" />
+					{live.stars}
+				</Badge>
+			) : null}
+			{live.latestRelease ? (
+				<Badge
+					variant="outline"
+					className="h-auto min-h-5 gap-1 font-mono text-[11px] font-normal"
+					aria-label={`Latest release ${live.latestRelease.tag}`}
+				>
+					<Tag className="size-3" aria-hidden="true" />
+					{live.latestRelease.tag}
+				</Badge>
+			) : null}
+		</>
 	);
 }
 
@@ -118,6 +148,7 @@ export function ProjectCard({
 									{project.status}
 								</Badge>
 							) : null}
+							{project.slug === "keyzori" ? <KeyzoriLiveSignal /> : null}
 						</div>
 						<p className="text-sm leading-6 text-muted-foreground">
 							{project.description}
