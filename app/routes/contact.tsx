@@ -9,10 +9,23 @@ import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import type { rootLoader } from "../lib/content-context";
+import { useLiveStatus } from "../lib/live-status.client";
+
+const countFormat = new Intl.NumberFormat("en-US");
 
 export default function Contact() {
 	const siteKey =
 		useRouteLoaderData<typeof rootLoader>("root")?.contactSiteKey ?? "";
+	const liveStatus = useLiveStatus();
+	const discord = liveStatus?.discord;
+	const memberLabel =
+		discord?.memberCount !== undefined
+			? `${countFormat.format(discord.memberCount)} members`
+			: config.contact.community.members;
+	const onlineLabel =
+		discord?.onlineCount !== null && discord?.onlineCount !== undefined
+			? `${countFormat.format(discord.onlineCount)} online`
+			: null;
 	return (
 		<div className="flex flex-col gap-12">
 			<PageMeta
@@ -82,9 +95,19 @@ export default function Contact() {
 									>
 										{config.contact.community.title}
 									</LinkableHeading>
-									<Badge variant="outline">
-										{config.contact.community.members}
-									</Badge>
+									<Badge variant="outline">{memberLabel}</Badge>
+									{onlineLabel ? (
+										<Badge
+											variant="secondary"
+											className="gap-1.5 font-normal text-muted-foreground"
+										>
+											<span
+												aria-hidden="true"
+												className="size-1.5 rounded-full bg-foreground/70"
+											/>
+											{onlineLabel}
+										</Badge>
+									) : null}
 								</div>
 								<p className="text-sm leading-relaxed text-muted-foreground">
 									{config.contact.community.description}
