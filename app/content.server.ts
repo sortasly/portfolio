@@ -24,7 +24,11 @@ export function createContentService(assets: ClientAssets): ContentService {
 	const contactSiteKey = Bun.env.TURNSTILE_SITE_KEY?.trim() ?? "";
 	const projectArticles = new Map<string, Promise<ProjectContent>>();
 	let notes: Promise<Note[]> | undefined;
-	const readNotes = () => (notes ??= loadNotes("./src/content/notes"));
+	const readNotes = () =>
+		(notes ??= loadNotes("./src/content/notes").catch((error) => {
+			notes = undefined;
+			throw error;
+		}));
 
 	return {
 		async bootstrap(signal) {
@@ -65,7 +69,10 @@ export function createContentService(assets: ClientAssets): ContentService {
 								? (projects[(index + 1) % projects.length] ?? null)
 								: null,
 					};
-				})();
+				})().catch((error) => {
+					projectArticles.delete(slug);
+					throw error;
+				});
 				projectArticles.set(slug, article);
 			}
 			const content = await article;
