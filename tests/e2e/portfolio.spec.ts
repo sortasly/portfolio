@@ -282,3 +282,123 @@ test("mobile navigation is icon-only and accessible through the 800px boundary",
 		});
 	}
 });
+
+test("command palette opens via button and keyboard shortcut, filters, navigates, and closes on Escape", async ({
+	page,
+}) => {
+	await openPage(page, "/", /Cooper/i);
+	const trigger = page.getByRole("button", { name: "Search site", exact: true });
+	await trigger.click();
+
+	const dialog = page.getByRole("dialog", { name: "Command palette" });
+	await expect(dialog).toBeVisible();
+	const combobox = dialog.getByRole("combobox");
+	await expect(combobox).toBeFocused();
+
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+	await expect(trigger).toBeFocused();
+
+	await page.keyboard.press("ControlOrMeta+k");
+	await expect(dialog).toBeVisible();
+	await combobox.fill("bamu");
+	const bamuOption = dialog.getByRole("option", { name: /bamu/i }).first();
+	await expect(bamuOption).toBeVisible();
+	await page.keyboard.press("Enter");
+	await expectPage(page, "/projects/bamu", /^Cooper \| Bamu$/i);
+	await expect(dialog).toBeHidden();
+});
+
+test("projects page filters by tag with URL sync and clears empty filter states", async ({
+	page,
+}) => {
+	await openPage(page, "/projects", /^Cooper \| Projects$/i);
+	const filterGroup = page.getByRole("group", {
+		name: "Filter projects by tag",
+	});
+	await expect(filterGroup).toBeVisible();
+	const allButton = filterGroup.getByRole("button", {
+		name: "All",
+		exact: true,
+	});
+	await expect(allButton).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("main").getByRole("article")).toHaveCount(2);
+
+	const openSourceButton = filterGroup.getByRole("button", {
+		name: "Open source",
+		exact: true,
+	});
+	await openSourceButton.click();
+	await expect(page).toHaveURL(/\/projects\?tag=Open(\+|%20)source/i);
+	await expect(openSourceButton).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
+	await expect(
+		page.getByRole("main").getByRole("heading", { name: /^Keyzori$/i }),
+	).toBeVisible();
+
+	await openPage(page, "/projects?tag=nonexistent-tag", /^Cooper \| Projects$/i);
+	await expect(page.getByRole("main").getByRole("article")).toHaveCount(0);
+	const clearButton = page.getByRole("button", {
+		name: "Clear filter",
+		exact: true,
+	});
+	await expect(clearButton).toBeVisible();
+	await clearButton.click();
+	await expect(page).toHaveURL("/projects");
+	await expect(page.getByRole("main").getByRole("article")).toHaveCount(2);
+});
+
+test("about page links to hashed resume PDF and opens/closes resume preview modal", async ({
+	page,
+}) => {
+	await openPage(page, "/about", /^Cooper \| About$/i);
+	const hashedPdfPattern = /^\/public\/resume\.pdf\?v=[a-z0-9]+$/i;
+
+	const viewResume = page.getByRole("link", { name: /View resume/i });
+	await expect(viewResume).toBeVisible();
+	await expect(viewResume).toHaveAttribute("href", hashedPdfPattern);
+
+	await page.getByRole("button", { name: /Preview resume/i }).click();
+	const dialog = page.getByRole("dialog", { name: "Resume preview" });
+	await expect(dialog).toBeVisible();
+	await expect(
+		dialog.getByRole("link", { name: /Download PDF/i }),
+	).toHaveAttribute("href", hashedPdfPattern);
+	await expect(
+		dialog.getByRole("link", { name: /Open in new tab/i }),
+	).toHaveAttribute("href", hashedPdfPattern);
+
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+});
+
+test("contact form tracks character count and persists drafts in sessionStorage across reload", async ({
+	page,
+}) => {
+	await openPage(page, "/contact", /^Cooper \| Contact$/i);
+	const main = page.getByRole("main");
+	const nameInput = main.getByLabel("Your name");
+	const emailInput = main.getByLabel("Email address");
+	const messageInput = main.getByLabel("What's on your mind?");
+	const counter = main.locator("[data-char-count]");
+
+	const message = "Hello from E2E test";
+	await nameInput.fill("Alex Example");
+	await emailInput.fill("alex@example.com");
+	await messageInput.fill(message);
+	await expect(counter).toContainText(String(message.length));
+
+	await page.reload({ waitUntil: "domcontentloaded" });
+	await expectPage(page, "/contact", /^Cooper \| Contact$/i);
+	await expect(main.getByText(/Draft restored/i)).toBeVisible();
+	await expect(nameInput).toHaveValue("Alex Example");
+	await expect(emailInput).toHaveValue("alex@example.com");
+	await expect(messageInput).toHaveValue(message);
+	await expect(counter).toContainText(String(message.length));
+
+	await main.getByRole("button", { name: "Clear draft", exact: true }).click();
+	await expect(nameInput).toHaveValue("");
+	await expect(emailInput).toHaveValue("");
+	await expect(messageInput).toHaveValue("");
+	await expect(counter).toContainText("0");
+});
