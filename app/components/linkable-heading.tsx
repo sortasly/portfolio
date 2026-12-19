@@ -23,14 +23,13 @@ export function LinkableHeading({
 	return (
 		<div className={cn("linkable-heading", wrapperClassName)}>
 			<Heading id={id} className={className} aria-labelledby={textId}>
+				{/* biome-ignore lint/a11y/useAnchorContent: Accessible name is provided via aria-label so heading textContent stays clean. */}
 				<a
 					className="heading-permalink"
 					href={`#${encodeURIComponent(anchorId)}`}
 					aria-label={permalinkLabel}
 					data-heading-permalink
-				>
-					<span className="sr-only">{permalinkLabel}</span>
-				</a>
+				/>
 				<span id={textId}>{children}</span>
 			</Heading>
 		</div>
