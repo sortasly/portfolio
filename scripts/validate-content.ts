@@ -123,7 +123,9 @@ export async function validateContent(
 ): Promise<ValidationResult> {
 	const rootDir = resolve(options.rootDir ?? process.cwd());
 	const siteConfig = options.config ?? defaultConfig;
-	const notesDir = resolve(options.notesDir ?? join(rootDir, "src/content/notes"));
+	const notesDir = resolve(
+		options.notesDir ?? join(rootDir, "src/content/notes"),
+	);
 	const projectsDir = resolve(
 		options.projectsDir ?? join(rootDir, "src/content/projects"),
 	);
@@ -188,7 +190,12 @@ export async function validateContent(
 			});
 		}
 	}
-	for (const group of ["languages", "development", "infrastructure", "software"] as const) {
+	for (const group of [
+		"languages",
+		"development",
+		"infrastructure",
+		"software",
+	] as const) {
 		for (const tool of siteConfig.uses[group]) {
 			if (tool.icon.url.trim()) {
 				configPublicCandidates.push({
@@ -347,9 +354,7 @@ export async function validateContent(
 			if (pathname.startsWith("/scripts/")) {
 				const scriptName = pathname.slice("/scripts/".length);
 				if (SCRIPT_NAME_PATTERN.test(scriptName)) continue;
-				errors.push(
-					`${source.label}: invalid script link "${href}"`,
-				);
+				errors.push(`${source.label}: invalid script link "${href}"`);
 				continue;
 			}
 

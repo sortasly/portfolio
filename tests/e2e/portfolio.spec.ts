@@ -287,7 +287,10 @@ test("command palette opens via button and keyboard shortcut, filters, navigates
 	page,
 }) => {
 	await openPage(page, "/", /Cooper/i);
-	const trigger = page.getByRole("button", { name: "Search site", exact: true });
+	const trigger = page.getByRole("button", {
+		name: "Search site",
+		exact: true,
+	});
 	await trigger.click();
 
 	const dialog = page.getByRole("dialog", { name: "Command palette" });
@@ -336,7 +339,11 @@ test("projects page filters by tag with URL sync and clears empty filter states"
 		page.getByRole("main").getByRole("heading", { name: /^Keyzori$/i }),
 	).toBeVisible();
 
-	await openPage(page, "/projects?tag=nonexistent-tag", /^Cooper \| Projects$/i);
+	await openPage(
+		page,
+		"/projects?tag=nonexistent-tag",
+		/^Cooper \| Projects$/i,
+	);
 	await expect(page.getByRole("main").getByRole("article")).toHaveCount(0);
 	const clearButton = page.getByRole("button", {
 		name: "Clear filter",

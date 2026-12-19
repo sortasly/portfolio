@@ -315,7 +315,11 @@
 			min-block-size: 2.375rem;
 			padding: 0.35rem 0.65rem 0.35rem 1rem;
 			border-block-end: 1px solid var(--typeset-rule);
-			background-color: color-mix(in oklab, var(--color-muted) 45%, transparent);
+			background-color: color-mix(
+				in oklab,
+				var(--color-muted) 45%,
+				transparent
+			);
 		}
 		&:where(.code-block-language) {
 			font-family: var(--typeset-font-mono);
@@ -343,17 +347,27 @@
 			font-weight: 500;
 			line-height: 1.2;
 			cursor: pointer;
-			transition: color 150ms ease-out, border-color 150ms ease-out,
+			transition:
+				color 150ms ease-out,
+				border-color 150ms ease-out,
 				background-color 150ms ease-out;
 		}
 		&:where(.code-copy-button:hover) {
 			color: var(--color-foreground);
-			border-color: color-mix(in oklab, var(--color-foreground) 30%, transparent);
+			border-color: color-mix(
+				in oklab,
+				var(--color-foreground) 30%,
+				transparent
+			);
 			background-color: var(--color-accent);
 		}
 		&:where(.code-copy-button[data-copied]) {
 			color: var(--color-foreground);
-			border-color: color-mix(in oklab, var(--color-foreground) 35%, transparent);
+			border-color: color-mix(
+				in oklab,
+				var(--color-foreground) 35%,
+				transparent
+			);
 		}
 		&:where(.code-copy-button:focus-visible) {
 			outline: 2px solid var(--color-ring, currentColor);

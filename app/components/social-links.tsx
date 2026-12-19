@@ -65,11 +65,7 @@ export function SocialLinks({
 			</div>
 			<SocialLinkGroup links={links.slice(0, SOCIAL_COLUMNS)} iconGrid />
 			{extra.length > 0 && (
-				<div
-					id={extraId}
-					hidden={!expanded}
-					className="w-full [&>div]:mx-auto"
-				>
+				<div id={extraId} hidden={!expanded} className="w-full [&>div]:mx-auto">
 					<SocialLinkGroup links={extra} iconGrid />
 				</div>
 			)}

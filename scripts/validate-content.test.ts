@@ -85,7 +85,10 @@ async function withTempFixture(
 	}
 }
 
-const validNote = (body: string, overrides: Partial<Record<string, string>> = {}) => `---
+const validNote = (
+	body: string,
+	overrides: Partial<Record<string, string>> = {},
+) => `---
 title: "${overrides.title ?? "Valid note"}"
 description: "${overrides.description ?? "A valid note description."}"
 date: "${overrides.date ?? "2026-12-01"}"
@@ -120,7 +123,10 @@ describe("validateContent", () => {
 						"Back to [project](/projects/demo-project), [about](/about), and [contact](/contact).",
 					),
 				);
-				await Bun.write(join(notesDir, "draft-note.md"), "---\ndraft: true\n---\n");
+				await Bun.write(
+					join(notesDir, "draft-note.md"),
+					"---\ndraft: true\n---\n",
+				);
 			},
 			async (dirs) => {
 				const result = await validateContent({
@@ -191,7 +197,10 @@ describe("validateContent", () => {
 						"Traversal script: [bad](/scripts/../secret.sh)",
 					].join("\n\n"),
 				);
-				await Bun.write(join(notesDir, "draft-note.md"), "---\ndraft: true\n---\n");
+				await Bun.write(
+					join(notesDir, "draft-note.md"),
+					"---\ndraft: true\n---\n",
+				);
 			},
 			async (dirs) => {
 				const config = createTestConfig({
@@ -205,15 +214,15 @@ describe("validateContent", () => {
 				});
 				const result = await validateContent({ ...dirs, config });
 				expect(result.errors.length).toBeGreaterThanOrEqual(6);
-				expect(
-					result.errors.some((e) => e.includes("/does-not-exist")),
-				).toBe(true);
-				expect(
-					result.errors.some((e) => e.includes("/projects/missing")),
-				).toBe(true);
-				expect(
-					result.errors.some((e) => e.includes("/notes/draft-note")),
-				).toBe(true);
+				expect(result.errors.some((e) => e.includes("/does-not-exist"))).toBe(
+					true,
+				);
+				expect(result.errors.some((e) => e.includes("/projects/missing"))).toBe(
+					true,
+				);
+				expect(result.errors.some((e) => e.includes("/notes/draft-note"))).toBe(
+					true,
+				);
 				expect(
 					result.errors.some((e) => e.includes("/public/img/missing.png")),
 				).toBe(true);
@@ -221,7 +230,9 @@ describe("validateContent", () => {
 					result.errors.some((e) => e.includes("/scripts/../secret.sh")),
 				).toBe(true);
 				expect(
-					result.errors.some((e) => e.includes("/public/img/does-not-exist.png")),
+					result.errors.some((e) =>
+						e.includes("/public/img/does-not-exist.png"),
+					),
 				).toBe(true);
 			},
 		);
@@ -263,12 +274,12 @@ describe("validateContent", () => {
 					},
 				});
 				const result = await validateContent({ ...dirs, config });
-				expect(result.errors.some((e) => e.includes("duplicate project slug"))).toBe(
-					true,
-				);
-				expect(result.errors.some((e) => e.includes("javascript:alert(1)"))).toBe(
-					true,
-				);
+				expect(
+					result.errors.some((e) => e.includes("duplicate project slug")),
+				).toBe(true);
+				expect(
+					result.errors.some((e) => e.includes("javascript:alert(1)")),
+				).toBe(true);
 				expect(result.errors.some((e) => e.includes("not-a-url"))).toBe(true);
 				expect(
 					result.errors.some((e) => e.includes("ftp://example.com/repo")),

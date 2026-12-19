@@ -320,8 +320,7 @@ export async function startServer(options: ServerOptions = {}) {
 		(production ? await loadClientAssets() : await buildClient(false));
 	const publicAssets =
 		options.publicAssets ?? (await computePublicAssetHashes("./public"));
-	const content =
-		options.content ?? createContentService(assets, publicAssets);
+	const content = options.content ?? createContentService(assets, publicAssets);
 	const contact = options.contact ?? createContact();
 	const liveStatus = options.liveStatus ?? createLiveStatusHandler();
 

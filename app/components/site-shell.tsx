@@ -48,7 +48,8 @@ function routeOrder(pathname: string) {
 	const segment = pathname.split("/")[1] ?? "";
 	const topLevelPath = `/${segment}`;
 	const index = navigation.findIndex(({ to }) => to === topLevelPath);
-	const isDetail = pathname.replace(/\/$/, "") !== topLevelPath.replace(/\/$/, "");
+	const isDetail =
+		pathname.replace(/\/$/, "") !== topLevelPath.replace(/\/$/, "");
 	return (index < 0 ? navigation.length : index) * 2 + (isDetail ? 1 : 0);
 }
 
@@ -91,7 +92,9 @@ export function SiteShell({
 	const [copiedLink, setCopiedLink] = useState<HTMLAnchorElement | null>(null);
 
 	useEffect(() => {
-		const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+		const isApple = /Mac|iPhone|iPad|iPod/i.test(
+			navigator.platform || navigator.userAgent,
+		);
 		if (isApple) setShortcutHint("⌘K");
 	}, []);
 
@@ -208,7 +211,10 @@ export function SiteShell({
 									/>
 								}
 							>
-								<Search className="size-[18px] min-[801px]:size-4" aria-hidden="true" />
+								<Search
+									className="size-[18px] min-[801px]:size-4"
+									aria-hidden="true"
+								/>
 								<kbd className="hidden rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground min-[801px]:inline-flex">
 									{shortcutHint}
 								</kbd>

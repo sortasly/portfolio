@@ -42,7 +42,9 @@ describe("Markdown notes", () => {
 		expect(note.html).toContain("data-code-block");
 		expect(note.html).toContain('data-language="ts"');
 		expect(note.html).toContain("background-color:transparent");
-		expect(note.html).toMatch(/<span style="color:#[0-9a-f]{3,8}">const<\/span>/i);
+		expect(note.html).toMatch(
+			/<span style="color:#[0-9a-f]{3,8}">const<\/span>/i,
+		);
 		expect(note.html).toContain("This is code, not HTML.");
 		expect(note.html).not.toContain("<script>");
 		expect(note.html).toContain('href="https://example.com/docs"');
@@ -179,7 +181,9 @@ describe("Markdown notes", () => {
 		);
 		expect(sanitized).toContain('class="code-block"');
 		expect(sanitized).toContain("data-code-block");
-		expect(sanitized).toContain('style="background-color:transparent;color:#e6edf3"');
+		expect(sanitized).toContain(
+			'style="background-color:transparent;color:#e6edf3"',
+		);
 		expect(sanitized).toContain('<span style="color:#FF7B72">const</span>');
 		expect(sanitized).not.toContain("<script");
 		expect(sanitized).not.toContain("onclick");

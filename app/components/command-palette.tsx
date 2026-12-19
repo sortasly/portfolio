@@ -31,7 +31,12 @@ import {
 } from "../lib/content-context";
 import { cn } from "../lib/utils";
 
-type PaletteSection = "Pages" | "Projects" | "Notes" | "Tools & Hardware" | "Links & Resume";
+type PaletteSection =
+	| "Pages"
+	| "Projects"
+	| "Notes"
+	| "Tools & Hardware"
+	| "Links & Resume";
 
 interface PaletteItem {
 	id: string;
@@ -41,7 +46,17 @@ interface PaletteItem {
 	href: string;
 	external?: boolean;
 	keywords?: string;
-	icon: "home" | "about" | "tools" | "projects" | "notes" | "contact" | "hardware" | "tool" | "link" | "resume";
+	icon:
+		| "home"
+		| "about"
+		| "tools"
+		| "projects"
+		| "notes"
+		| "contact"
+		| "hardware"
+		| "tool"
+		| "link"
+		| "resume";
 }
 
 const SECTION_ORDER: PaletteSection[] = [
@@ -266,14 +281,24 @@ export function CommandPalette({
 			label: group.title,
 			subtitle: "Hardware",
 			href: `/tools#${hardwareAnchor(group.title)}`,
-			keywords: group.items.map((item) => `${item.label} ${item.value}`).join(" "),
+			keywords: group.items
+				.map((item) => `${item.label} ${item.value}`)
+				.join(" "),
 			icon: "hardware",
 		}));
 
 		const keyToolGroups = [
 			{ id: "languages", section: "Languages", items: config.uses.languages },
-			{ id: "development", section: "Development", items: config.uses.development },
-			{ id: "infrastructure", section: "Infrastructure", items: config.uses.infrastructure },
+			{
+				id: "development",
+				section: "Development",
+				items: config.uses.development,
+			},
+			{
+				id: "infrastructure",
+				section: "Infrastructure",
+				items: config.uses.infrastructure,
+			},
 			{ id: "software", section: "Software", items: config.uses.software },
 		];
 
@@ -333,13 +358,17 @@ export function CommandPalette({
 		if (!trimmed) return allItems;
 		const terms = trimmed.split(/\s+/);
 		return allItems.filter((item) => {
-			const haystack = `${item.label} ${item.subtitle ?? ""} ${item.section} ${item.keywords ?? ""}`.toLowerCase();
+			const haystack =
+				`${item.label} ${item.subtitle ?? ""} ${item.section} ${item.keywords ?? ""}`.toLowerCase();
 			return terms.every((term) => haystack.includes(term));
 		});
 	}, [allItems, query]);
 
 	const grouped = useMemo(() => {
-		const groups: { section: PaletteSection; items: { item: PaletteItem; flatIndex: number }[] }[] = [];
+		const groups: {
+			section: PaletteSection;
+			items: { item: PaletteItem; flatIndex: number }[];
+		}[] = [];
 		let flatIndex = 0;
 		for (const section of SECTION_ORDER) {
 			const items = filteredItems

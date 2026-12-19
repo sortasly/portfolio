@@ -219,7 +219,9 @@ export function compressTextResponse(
 
 	const bytes = Buffer.from(body, "utf8");
 	if (isCompressible && bytes.byteLength >= COMPRESSION_MIN_BYTES) {
-		const encoding = negotiateEncoding(request?.headers.get("accept-encoding") ?? null);
+		const encoding = negotiateEncoding(
+			request?.headers.get("accept-encoding") ?? null,
+		);
 		if (encoding) {
 			const compressed = compressBuffer(bytes, encoding);
 			headers.set("content-encoding", encoding);

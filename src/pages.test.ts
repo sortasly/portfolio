@@ -219,7 +219,9 @@ describe("React SSR portfolio", () => {
 			const csp = response.headers.get("content-security-policy") ?? "";
 			expect(csp).toContain("frame-ancestors 'none'");
 			expect(csp).toContain("https://challenges.cloudflare.com");
-			expect(csp).toContain("frame-src 'self' https://challenges.cloudflare.com");
+			expect(csp).toContain(
+				"frame-src 'self' https://challenges.cloudflare.com",
+			);
 			expect(response.headers.get("vary")).toContain("Accept-Encoding");
 			expect(await response.text()).not.toBe("");
 
@@ -675,7 +677,7 @@ describe("React SSR portfolio", () => {
 		expect(brSvg.status).toBe(200);
 		expect(brSvg.headers.get("content-encoding")).toBe("br");
 		const brEtag = brSvg.headers.get("etag") ?? "";
-		expect(brEtag).toContain("-br\"");
+		expect(brEtag).toContain('-br"');
 		expect(
 			brotliDecompressSync(new Uint8Array(await brSvg.arrayBuffer())).toString(
 				"utf8",
@@ -753,7 +755,11 @@ describe("React SSR portfolio", () => {
 
 		const firstProject = (await (
 			await request(`/api/content/projects/${firstSlug}`)
-		).json()) as { previous: unknown; next: { slug: string } | null; related: unknown };
+		).json()) as {
+			previous: unknown;
+			next: { slug: string } | null;
+			related: unknown;
+		};
 		expect(firstProject.previous).toBeNull();
 		expect(firstProject.next?.slug).toBe(list[1]?.slug);
 		expect(firstProject.related).toBeTruthy();

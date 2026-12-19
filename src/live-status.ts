@@ -120,8 +120,11 @@ async function fetchKeyzoriStatus(
 
 	let latestRelease: NonNullable<LiveStatus["keyzori"]>["latestRelease"] = null;
 	if (releaseResult?.status === 200 && isRecord(releaseResult.data)) {
-		const { tag_name: tag, html_url: url, published_at: publishedAt } =
-			releaseResult.data;
+		const {
+			tag_name: tag,
+			html_url: url,
+			published_at: publishedAt,
+		} = releaseResult.data;
 		if (typeof tag === "string" && tag.trim() && isSafeHttpsUrl(url)) {
 			latestRelease = {
 				tag: tag.trim(),

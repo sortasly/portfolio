@@ -130,7 +130,10 @@ function SpecificationSection({
 								<CardContent className="space-y-3 p-4">
 									<LinkableHeading
 										as="h3"
-										anchorId={`hardware-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
+										anchorId={`hardware-${group.title
+											.toLowerCase()
+											.replace(/[^a-z0-9]+/g, "-")
+											.replace(/^-|-$/g, "")}`}
 										label={group.title}
 										className="text-sm font-semibold"
 									>
@@ -139,8 +142,12 @@ function SpecificationSection({
 									<dl className="space-y-3 border-t pt-3">
 										{group.items.map((item) => (
 											<div key={item.label} className="space-y-1">
-												<dt className="text-xs text-muted-foreground">{item.label}</dt>
-												<dd className="wrap-break-word text-sm font-medium">{item.value}</dd>
+												<dt className="text-xs text-muted-foreground">
+													{item.label}
+												</dt>
+												<dd className="wrap-break-word text-sm font-medium">
+													{item.value}
+												</dd>
 											</div>
 										))}
 									</dl>

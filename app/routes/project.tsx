@@ -46,10 +46,9 @@ export default function Project() {
 				keyzoriLive.latestRelease ||
 				v2UpdatedLabel),
 	);
-	const releaseUrl =
-		keyzoriLive?.latestRelease?.url.startsWith("https://")
-			? keyzoriLive.latestRelease.url
-			: null;
+	const releaseUrl = keyzoriLive?.latestRelease?.url.startsWith("https://")
+		? keyzoriLive.latestRelease.url
+		: null;
 
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">

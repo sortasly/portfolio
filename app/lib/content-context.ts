@@ -161,6 +161,8 @@ export async function noteLoader({
 		dateLabel: formatNoteDate(note.date),
 		previous: index > 0 ? (notes[index - 1] ?? null) : null,
 		next:
-			index >= 0 && index < notes.length - 1 ? (notes[index + 1] ?? null) : null,
+			index >= 0 && index < notes.length - 1
+				? (notes[index + 1] ?? null)
+				: null,
 	};
 }

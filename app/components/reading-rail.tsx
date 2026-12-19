@@ -9,10 +9,7 @@ function computeScrollProgress(): number {
 		document.getElementById("main") ??
 		document.documentElement;
 	const viewport = window.innerHeight;
-	const docMax = Math.max(
-		0,
-		document.documentElement.scrollHeight - viewport,
-	);
+	const docMax = Math.max(0, document.documentElement.scrollHeight - viewport);
 	if (target === document.documentElement) {
 		return docMax <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / docMax));
 	}

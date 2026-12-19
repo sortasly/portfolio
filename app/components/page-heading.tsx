@@ -33,7 +33,9 @@ export function PageHeading({
 				as="h1"
 				anchorId={anchorId}
 				id={headingId}
-				label={anchorLabel ?? (typeof title === "string" ? title : "page title")}
+				label={
+					anchorLabel ?? (typeof title === "string" ? title : "page title")
+				}
 				className="text-[clamp(2.5rem,5.5vw,3.75rem)] leading-[1.1] font-semibold tracking-[-0.05em] text-balance"
 			>
 				{title}

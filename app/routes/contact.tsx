@@ -49,10 +49,7 @@ export default function Contact() {
 				<aside aria-label="Other ways to connect">
 					<Card className="gap-0 py-0 shadow-none">
 						<CardContent className="divide-y text-center min-[801px]:text-left">
-							<section
-								className="space-y-3 py-6"
-								aria-labelledby="discord"
-							>
+							<section className="space-y-3 py-6" aria-labelledby="discord">
 								<MessageCircle
 									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
 									aria-hidden="true"
@@ -79,10 +76,7 @@ export default function Contact() {
 									<ExternalLink className="size-4" aria-hidden="true" />
 								</a>
 							</section>
-							<section
-								className="space-y-3 py-6"
-								aria-labelledby="community"
-							>
+							<section className="space-y-3 py-6" aria-labelledby="community">
 								<Globe
 									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
 									aria-hidden="true"

@@ -232,7 +232,9 @@
 			opacity: 0;
 		}
 
-		main :is(.linkable-heading:hover, .markdown-linkable-heading:hover) .heading-permalink,
+		main
+			:is(.linkable-heading:hover, .markdown-linkable-heading:hover)
+			.heading-permalink,
 		main .heading-permalink:is(:focus-visible, [data-copied]) {
 			opacity: 1;
 		}
@@ -339,8 +341,16 @@
 	position: absolute;
 	inset: -2rem;
 	background-image:
-		repeating-linear-gradient(60deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 5rem),
-		repeating-linear-gradient(-60deg, rgb(255 255 255 / 7%) 0 1px, transparent 1px 5rem);
+		repeating-linear-gradient(
+			60deg,
+			rgb(255 255 255 / 7%) 0 1px,
+			transparent 1px 5rem
+		),
+		repeating-linear-gradient(
+			-60deg,
+			rgb(255 255 255 / 7%) 0 1px,
+			transparent 1px 5rem
+		);
 	mask-image:
 		radial-gradient(ellipse 40% 72% at 100% 24%, black, transparent),
 		radial-gradient(ellipse 37% 56% at 0% 80%, rgb(0 0 0 / 75%), transparent);
@@ -394,14 +404,19 @@
 		--page-arrival-scale: 0.85;
 	}
 
-	html:has(#main:is([data-page-motion="in"], [data-page-motion="out"]))::view-transition-old(page-content) {
+	html:has(
+		#main:is([data-page-motion="in"], [data-page-motion="out"])
+	)::view-transition-old(page-content) {
 		animation: portfolio-page-leave 540ms cubic-bezier(0.25, 0.68, 0.25, 1) both;
 		mix-blend-mode: plus-lighter;
 	}
 
-	html:has(#main:is([data-page-motion="in"], [data-page-motion="out"]))::view-transition-new(page-content) {
+	html:has(
+		#main:is([data-page-motion="in"], [data-page-motion="out"])
+	)::view-transition-new(page-content) {
 		transform-origin: top center;
-		animation: portfolio-page-arrive 540ms cubic-bezier(0.25, 0.68, 0.25, 1) both;
+		animation: portfolio-page-arrive 540ms cubic-bezier(0.25, 0.68, 0.25, 1)
+			both;
 		mix-blend-mode: plus-lighter;
 	}
 
@@ -478,8 +493,11 @@
 	}
 
 	[data-motion-lift] {
-		transition: translate 180ms ease-out, background-color 180ms ease-out,
-			border-color 180ms ease-out, box-shadow 180ms ease-out;
+		transition:
+			translate 180ms ease-out,
+			background-color 180ms ease-out,
+			border-color 180ms ease-out,
+			box-shadow 180ms ease-out;
 	}
 
 	[data-motion-lift]:focus-visible,
@@ -516,8 +534,10 @@
 			block-size: 0;
 			overflow: clip;
 			opacity: 0;
-			transition: block-size 240ms cubic-bezier(0.2, 0.65, 0.3, 1),
-				opacity 180ms ease-out, content-visibility 240ms allow-discrete;
+			transition:
+				block-size 240ms cubic-bezier(0.2, 0.65, 0.3, 1),
+				opacity 180ms ease-out,
+				content-visibility 240ms allow-discrete;
 		}
 
 		[data-tool-disclosure][open]::details-content {

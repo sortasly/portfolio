@@ -58,7 +58,9 @@ describe("public asset content hashing", () => {
 			/^\/public\/img\/opengraph\.png\?v=[0-9a-f]{8}$/,
 		);
 		expect(
-			Object.keys(hashes).some((key) => key.startsWith("/public/img/og-concepts")),
+			Object.keys(hashes).some((key) =>
+				key.startsWith("/public/img/og-concepts"),
+			),
 		).toBe(false);
 	});
 

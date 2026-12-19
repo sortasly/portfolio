@@ -34,12 +34,14 @@ const SHIKI_LANGUAGES = [
 const SAFE_LANGUAGE_PATTERN = /^[a-z0-9_+#.-]+$/;
 const DANGEROUS_ELEMENTS =
 	"script, style, iframe, object, embed, applet, base, form, meta, link";
-const SAFE_COLOR_VALUE = /^(?:#[0-9a-f]{3,8}|inherit|currentcolor|transparent)$/i;
+const SAFE_COLOR_VALUE =
+	/^(?:#[0-9a-f]{3,8}|inherit|currentcolor|transparent)$/i;
 const SAFE_FONT_STYLE = /^(?:normal|italic|oblique)$/i;
 const SAFE_FONT_WEIGHT = /^(?:normal|bold|bolder|lighter|[1-9]00)$/i;
 const SAFE_TEXT_DECORATION =
 	/^(?:none|underline|line-through|overline)(?:\s+(?:underline|line-through|overline))*$/i;
-const UNSAFE_CSS_PATTERN = /url\s*\(|expression\s*\(|@import|javascript:|\\|\/\*|\*\/|[<>{}]/i;
+const UNSAFE_CSS_PATTERN =
+	/url\s*\(|expression\s*\(|@import|javascript:|\\|\/\*|\*\/|[<>{}]/i;
 
 let highlighterPromise: Promise<Highlighter> | null = null;
 let loadedLanguageSet: Set<string> | null = null;
@@ -291,7 +293,9 @@ export async function renderMarkdown(
 	const renderedCodeBlocks =
 		codeBlocks.length > 0
 			? await Promise.all(
-					codeBlocks.map((block) => renderCodeBlock(block.code, block.language)),
+					codeBlocks.map((block) =>
+						renderCodeBlock(block.code, block.language),
+					),
 				)
 			: [];
 	let tableIndex = 0;

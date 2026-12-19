@@ -117,7 +117,6 @@ async function scrollDocument(page: Page, top: number) {
 	return destination;
 }
 
-
 async function expectAnchor(page: Page, route: ReadingPage, section: Section) {
 	await expect(page).toHaveURL(`${route.path}#${section.id}`);
 	const link = headingLink(page, section);
@@ -287,14 +286,19 @@ test("About keeps the profile in place when toggling socials after scrolling", a
 	page,
 	isMobile,
 }) => {
-	test.skip(isMobile, "Exercise the wide layout that previously pinned the card.");
+	test.skip(
+		isMobile,
+		"Exercise the wide layout that previously pinned the card.",
+	);
 	await page.setViewportSize({ width: 1440, height: 700 });
 	await openReadingPage(page, about);
 	const profile = page.locator("[data-profile-rail]");
 	const toggle = profile.locator("[data-more-socials] button");
 	const scroll = await scrollDocument(page, 150);
 	expect(scroll).toBeGreaterThan(0);
-	const top = await profile.evaluate((element) => element.getBoundingClientRect().top);
+	const top = await profile.evaluate(
+		(element) => element.getBoundingClientRect().top,
+	);
 
 	for (const expanded of ["true", "false"]) {
 		await toggle.click();

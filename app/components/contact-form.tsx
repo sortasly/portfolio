@@ -49,7 +49,8 @@ function readDraft(): ContactDraft | null {
 			return null;
 		}
 		const record = parsed as Record<string, unknown>;
-		const name = typeof record.name === "string" ? record.name.slice(0, 80) : "";
+		const name =
+			typeof record.name === "string" ? record.name.slice(0, 80) : "";
 		const email =
 			typeof record.email === "string" ? record.email.slice(0, 254) : "";
 		const message =
@@ -376,10 +377,7 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 		}
 	}
 
-	const handleFieldChange = (
-		field: keyof ContactDraft,
-		value: string,
-	) => {
+	const handleFieldChange = (field: keyof ContactDraft, value: string) => {
 		const nextDraft: ContactDraft = {
 			name: nameValue,
 			email: emailValue,

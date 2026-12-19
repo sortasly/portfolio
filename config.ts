@@ -215,19 +215,26 @@ const config = {
 			{
 				name: "JavaScript",
 				description: "One of the languages I build with.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/javascript/javascript-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/javascript/javascript-original.svg",
+				},
 			},
 			{
 				name: "TypeScript",
 				description: "My go-to for backend systems and developer tools.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/typescript/typescript-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/typescript/typescript-original.svg",
+				},
 			},
 		],
 		development: [
 			{
 				name: "Git",
-				description: "Version control for my projects. Git logo by Jason Long, CC BY 3.0.",
-				icon: { url: "https://git-scm.com/images/logos/downloads/Git-Icon-1788C.svg" },
+				description:
+					"Version control for my projects. Git logo by Jason Long, CC BY 3.0.",
+				icon: {
+					url: "https://git-scm.com/images/logos/downloads/Git-Icon-1788C.svg",
+				},
 			},
 			{
 				name: "Bun",
@@ -237,17 +244,23 @@ const config = {
 			{
 				name: "Docker",
 				description: "Containers for applications and services.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/docker/docker-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/docker/docker-original.svg",
+				},
 			},
 			{
 				name: "PostgreSQL",
 				description: "Relational data storage for the things I build.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/postgresql/postgresql-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/postgresql/postgresql-original.svg",
+				},
 			},
 			{
 				name: "Redis",
 				description: "An in-memory store for caching and other fast lookups.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/redis/redis-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/redis/redis-original.svg",
+				},
 			},
 			{
 				name: "Drizzle ORM",
@@ -262,12 +275,16 @@ const config = {
 			{
 				name: "Next.js",
 				description: "A React framework for building web apps.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/nextjs/nextjs-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/nextjs/nextjs-original.svg",
+				},
 			},
 			{
 				name: "Tailwind CSS",
 				description: "Utility classes for styling web interfaces.",
-				icon: { url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/tailwindcss/tailwindcss-original.svg" },
+				icon: {
+					url: "https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/tailwindcss/tailwindcss-original.svg",
+				},
 			},
 		],
 		infrastructure: [
@@ -306,16 +323,16 @@ const config = {
 			},
 			{
 				title: "Audio",
-				items: [
-					{ label: "Headset", value: "RIG R8 (Xbox edition)" },
-				],
+				items: [{ label: "Headset", value: "RIG R8 (Xbox edition)" }],
 			},
 		],
 		software: [
 			{
 				name: "VS Code",
 				description: "My everyday code editor.",
-				icon: { url: "https://code.visualstudio.com/assets/branding/code-stable.png" },
+				icon: {
+					url: "https://code.visualstudio.com/assets/branding/code-stable.png",
+				},
 			},
 			{
 				name: "Tabby",
@@ -342,7 +359,9 @@ const config = {
 			{
 				name: "OpenCode",
 				description: "A terminal-based coding agent.",
-				icon: { url: "https://opencode.ai/brand/files/opencode-logo-light.svg" },
+				icon: {
+					url: "https://opencode.ai/brand/files/opencode-logo-light.svg",
+				},
 			},
 			{
 				name: "Google Antigravity",
