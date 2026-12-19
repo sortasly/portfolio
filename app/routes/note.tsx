@@ -1,10 +1,13 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { useRef } from "react";
 import { Link, useLoaderData } from "react-router";
 import config from "../../config";
+import { ArticlePagination } from "../components/article-pagination";
 import { LinkableHeading } from "../components/linkable-heading";
+import { MarkdownCodeCopy } from "../components/markdown-code-copy";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
-import { ReadingRail } from "../components/reading-rail";
+import { ReadingProgress, ReadingRail } from "../components/reading-rail";
 import { SiteAvatar } from "../components/site-avatar";
 import { TableOfContents } from "../components/table-of-contents";
 import { Badge } from "../components/ui/badge";
@@ -13,7 +16,9 @@ import type { noteLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
 
 export default function Note() {
-	const { note, dateLabel } = useLoaderData<typeof noteLoader>();
+	const { note, dateLabel, previous, next } =
+		useLoaderData<typeof noteLoader>();
+	const articleRef = useRef<HTMLDivElement | null>(null);
 	const contents = note.headings
 		.filter((heading) => heading.level <= 3)
 		.map((heading) => ({
@@ -24,6 +29,7 @@ export default function Note() {
 
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">
+			<ReadingProgress />
 			<PageMeta
 				title={note.title}
 				description={note.description}
@@ -72,7 +78,10 @@ export default function Note() {
 				)}
 			>
 				{contents.length ? (
-					<ReadingRail className="min-[801px]:col-start-2 min-[801px]:row-start-1">
+					<ReadingRail
+						showProgress={false}
+						className="min-[801px]:col-start-2 min-[801px]:row-start-1"
+					>
 						<TableOfContents
 							items={contents}
 							title="In this note"
@@ -85,13 +94,21 @@ export default function Note() {
 					className="mx-auto w-full min-w-0 max-w-[70ch] min-[801px]:col-start-1 min-[801px]:row-start-1"
 				>
 					<div
+						ref={articleRef}
 						className="markdown min-w-0 [overflow-wrap:anywhere] [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_.table-scroll]:max-w-full [&_.table-scroll]:overflow-x-auto"
 						// biome-ignore lint/security/noDangerouslySetInnerHtml: parseNote renders Markdown with raw HTML disabled and validates link and image protocols.
 						dangerouslySetInnerHTML={{ __html: note.html }}
 					/>
+					<MarkdownCodeCopy containerRef={articleRef} contentKey={note.slug} />
 				</article>
 			</div>
-			<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left">
+			<ArticlePagination
+				previous={previous}
+				next={next}
+				ariaLabel="Note navigation"
+				basePath="/notes"
+			/>
+			<div className="flex flex-col items-center gap-5 border-t pt-8 text-center min-[801px]:flex-row min-[801px]:justify-between min-[801px]:text-left print:hidden">
 				<div className="space-y-2">
 					<LinkableHeading
 						anchorId="thanks-for-reading"
