@@ -190,7 +190,12 @@ export function SiteShell({
 							(anchor.target && anchor.target !== "_self")
 						)
 							return;
-						const target = new URL(anchor.href);
+						let target: URL;
+						try {
+							target = new URL(anchor.href);
+						} catch {
+							return;
+						}
 						if (
 							target.origin !== window.location.origin ||
 							target.pathname !== location.pathname ||
@@ -200,7 +205,9 @@ export function SiteShell({
 							return;
 						if (anchor.hasAttribute("data-heading-permalink")) {
 							void navigator.clipboard?.writeText(target.href).then(
-								() => setCopiedLink(anchor),
+								() => {
+									if (anchor.isConnected) setCopiedLink(anchor);
+								},
 								() => setCopiedLink(null),
 							);
 						}
@@ -223,7 +230,8 @@ export function SiteShell({
 				</main>
 				<footer className="mx-auto mt-12 w-[calc(100%_-_3rem)] max-w-[calc(var(--container-portfolio)_-_4rem)] border-t pt-8 pb-[calc(3rem_+_env(safe-area-inset-bottom))] text-center sm:w-[calc(100%_-_4rem)] min-[801px]:w-[calc(100%_-_5rem)] min-[801px]:max-w-[calc(var(--container-portfolio)_-_5rem)] min-[801px]:pb-16">
 					<p className="text-sm text-muted-foreground">
-						© {copyrightYear} {config.footer.copyrightName}
+						{copyrightYear ? `© ${copyrightYear} ` : "© "}
+						{config.footer.copyrightName}
 						<span className="mt-1 block min-[801px]:mt-0 min-[801px]:inline">
 							{" "}
 							/ Built with a little curiosity.

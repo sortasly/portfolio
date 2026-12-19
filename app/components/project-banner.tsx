@@ -19,9 +19,9 @@ export function ProjectBanner({
 				className,
 			)}
 		>
-			{project.banner.url ? (
+			{project.banner.url.trim() ? (
 				<img
-					src={project.banner.url}
+					src={project.banner.url.trim()}
 					alt={project.banner.alt ?? `${project.title} project banner`}
 					loading={priority ? "eager" : "lazy"}
 					fetchPriority={priority ? "high" : undefined}

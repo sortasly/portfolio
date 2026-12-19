@@ -17,6 +17,8 @@ export function TableOfContents({
 	const location = useLocation();
 	const anchorIntent = useRef<string | null>(null);
 	const scrollingToAnchor = useRef(false);
+	const scheduleRef = useRef<() => void>(() => {});
+	const lastSyncedHash = useRef(location.hash);
 
 	useEffect(() => {
 		let frame = 0;
@@ -82,6 +84,7 @@ export function TableOfContents({
 		const schedule = () => {
 			if (!frame) frame = requestAnimationFrame(update);
 		};
+		scheduleRef.current = schedule;
 		const followHash = () => {
 			readHash();
 			schedule();
@@ -125,6 +128,7 @@ export function TableOfContents({
 		document.addEventListener("scrollend", finishScroll);
 		return () => {
 			cancelAnimationFrame(frame);
+			scheduleRef.current = () => {};
 			window.removeEventListener("scroll", schedule);
 			window.removeEventListener("resize", resize);
 			window.removeEventListener("hashchange", followHash);
@@ -135,6 +139,21 @@ export function TableOfContents({
 			document.removeEventListener("scrollend", finishScroll);
 		};
 	}, [items]);
+
+	// React Router pushState navigations update location.hash without firing hashchange.
+	useEffect(() => {
+		if (lastSyncedHash.current === location.hash) return;
+		lastSyncedHash.current = location.hash;
+		let id: string;
+		try {
+			id = decodeURIComponent(location.hash.slice(1));
+		} catch {
+			id = "";
+		}
+		anchorIntent.current = items.some((item) => item.id === id) ? id : null;
+		scrollingToAnchor.current = anchorIntent.current !== null;
+		scheduleRef.current();
+	}, [items, location.hash]);
 
 	if (!items.length) return null;
 	return (
@@ -147,7 +166,7 @@ export function TableOfContents({
 							to={{
 								pathname: location.pathname,
 								search: location.search,
-								hash: `#${item.id}`,
+								hash: `#${encodeURIComponent(item.id)}`,
 							}}
 							onClick={(event) => {
 								if (

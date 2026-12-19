@@ -179,12 +179,16 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 		setVerification({ message: VERIFICATION_PROMPT, retry: false });
 		if (widgetLoaded.current && widget.current) {
 			watchVerification();
-			widget.current.reset();
-		} else {
-			// Remount also retries render failures where there is no widget to reset.
-			currentGeneration.current++;
-			setGeneration(currentGeneration.current);
+			try {
+				widget.current.reset();
+				return;
+			} catch {
+				// Fall through to remount if the widget handle is stale.
+			}
 		}
+		// Remount also retries render failures where there is no widget to reset.
+		currentGeneration.current++;
+		setGeneration(currentGeneration.current);
 	};
 
 	const isCurrentWidget = () =>
@@ -213,7 +217,10 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 			!name
 				? "Please enter your name."
 				: name.length > 80 ||
-						Array.from(name).some((character) => character.charCodeAt(0) < 32)
+						Array.from(name).some((character) => {
+							const code = character.charCodeAt(0);
+							return code < 32 || (code >= 0x7f && code <= 0x9f);
+						})
 					? "Please enter a name of up to 80 characters without control characters."
 					: "",
 		);
