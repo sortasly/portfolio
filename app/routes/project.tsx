@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, GitBranch, Star, Tag } from "lucide-react";
 import { useRef } from "react";
 import { Link, useLoaderData } from "react-router";
 import { ArticlePagination } from "../components/article-pagination";
@@ -13,12 +13,43 @@ import { TechnologyBadge } from "../components/technology-badge";
 import { Badge } from "../components/ui/badge";
 import { buttonVariants } from "../components/ui/button";
 import type { projectLoader } from "../lib/content-context";
+import { useLiveStatus } from "../lib/live-status.client";
 import { cn } from "../lib/utils";
+
+const countFormat = new Intl.NumberFormat("en-US");
+const shortDateFormat = new Intl.DateTimeFormat("en-US", {
+	month: "short",
+	day: "numeric",
+	year: "numeric",
+	timeZone: "UTC",
+});
+
+function formatUpdatedDate(iso: string): string | null {
+	const parsed = new Date(iso);
+	if (Number.isNaN(parsed.getTime())) return null;
+	return shortDateFormat.format(parsed);
+}
 
 export default function Project() {
 	const { project, related, previous, next } =
 		useLoaderData<typeof projectLoader>();
 	const articleRef = useRef<HTMLDivElement | null>(null);
+	const liveStatus = useLiveStatus();
+	const keyzoriLive =
+		project.slug === "keyzori" ? (liveStatus?.keyzori ?? null) : null;
+	const v2UpdatedLabel = keyzoriLive?.v2UpdatedAt
+		? formatUpdatedDate(keyzoriLive.v2UpdatedAt)
+		: null;
+	const hasKeyzoriBadges = Boolean(
+		keyzoriLive &&
+			(keyzoriLive.stars !== null ||
+				keyzoriLive.latestRelease ||
+				v2UpdatedLabel),
+	);
+	const releaseUrl =
+		keyzoriLive?.latestRelease?.url.startsWith("https://")
+			? keyzoriLive.latestRelease.url
+			: null;
 
 	return (
 		<div className="flex flex-col gap-10 min-[801px]:gap-12">
@@ -61,6 +92,86 @@ export default function Project() {
 						<TechnologyBadge key={tag} name={tag} />
 					))}
 				</div>
+				{hasKeyzoriBadges && keyzoriLive ? (
+					<ul
+						aria-label="Live repository status"
+						className="flex flex-wrap items-center justify-center gap-2 min-[801px]:justify-start"
+					>
+						{keyzoriLive.stars !== null ? (
+							<li>
+								{project.github ? (
+									<a
+										href={project.github}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="inline-flex min-h-7 items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+									>
+										<Star aria-hidden="true" className="size-3.5 shrink-0" />
+										{countFormat.format(keyzoriLive.stars)}{" "}
+										{keyzoriLive.stars === 1 ? "star" : "stars"}
+										<span className="sr-only">
+											{" "}
+											on GitHub (opens in a new tab)
+										</span>
+									</a>
+								) : (
+									<Badge
+										variant="outline"
+										className="gap-1.5 font-mono font-normal"
+									>
+										<Star aria-hidden="true" className="size-3.5 shrink-0" />
+										{countFormat.format(keyzoriLive.stars)}{" "}
+										{keyzoriLive.stars === 1 ? "star" : "stars"}
+									</Badge>
+								)}
+							</li>
+						) : null}
+						{keyzoriLive.latestRelease && releaseUrl ? (
+							<li>
+								<a
+									href={releaseUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="inline-flex min-h-7 items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+								>
+									<Tag aria-hidden="true" className="size-3.5 shrink-0" />
+									{keyzoriLive.latestRelease.tag}
+									<span className="sr-only"> release (opens in a new tab)</span>
+								</a>
+							</li>
+						) : null}
+						{v2UpdatedLabel ? (
+							<li>
+								{project.development ? (
+									<a
+										href={project.development}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="inline-flex min-h-7 items-center gap-1.5 rounded-md border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+									>
+										<GitBranch
+											aria-hidden="true"
+											className="size-3.5 shrink-0"
+										/>
+										v2 updated {v2UpdatedLabel}
+										<span className="sr-only"> (opens in a new tab)</span>
+									</a>
+								) : (
+									<Badge
+										variant="outline"
+										className="gap-1.5 font-mono font-normal"
+									>
+										<GitBranch
+											aria-hidden="true"
+											className="size-3.5 shrink-0"
+										/>
+										v2 updated {v2UpdatedLabel}
+									</Badge>
+								)}
+							</li>
+						) : null}
+					</ul>
+				) : null}
 				<ProjectLinks project={project} />
 			</div>
 			<ProjectBanner project={project} priority className="rounded-xl border" />
