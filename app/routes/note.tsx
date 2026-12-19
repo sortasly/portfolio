@@ -28,6 +28,8 @@ export default function Note() {
 				title={note.title}
 				description={note.description}
 				path={`/notes/${note.slug}`}
+				type="article"
+				publishedTime={note.date}
 			/>
 			<div className="flex flex-col gap-6 text-center min-[801px]:text-left">
 				<Link
