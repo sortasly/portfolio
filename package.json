@@ -3,7 +3,6 @@
 	"private": true,
 	"type": "module",
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.12",
 		"@fontsource-variable/geist": "5.3.0",
 		"@fontsource-variable/jetbrains-mono": "5.3.0",
 		"@playwright/test": "1.65.1",
@@ -33,13 +32,12 @@
 		"dev": "bun scripts/dev.ts",
 		"build": "bun scripts/build.ts",
 		"typecheck": "bunx tsc --noEmit",
-		"check": "bun run typecheck && bunx biome check .",
+		"check": "bun run typecheck && bun lint",
 		"validate:content": "bun scripts/validate-content.ts",
 		"test": "bun run build && bun test src",
 		"test:e2e": "bunx playwright test",
 		"test:e2e:ui": "bunx playwright test --ui",
 		"test:e2e:report": "bunx playwright show-report",
-		"start": "NODE_ENV=production bun build/server/index.js",
-		"pretty": "bun x biome format --write ."
+		"start": "NODE_ENV=production bun build/server/index.js"
 	}
 }

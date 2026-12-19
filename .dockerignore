@@ -15,6 +15,5 @@ public/img/og-concepts
 Dockerfile
 .dockerignore
 .gitignore
-biome.json
 bunfig.toml
 playwright.config.ts

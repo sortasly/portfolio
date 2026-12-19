@@ -303,6 +303,16 @@ const config = {
 				description: "Email delivery for my apps and services.",
 				icon: { url: "https://cdn.resend.com/brand/resend-icon-white.svg" },
 			},
+			{
+				name: "Dedicated Server",
+				description: "Bare-metal hosting for my services and experiments.",
+				icon: { url: "" },
+			},
+			{
+				name: "Dokploy",
+				description: "Self-hosted deployment platform for apps and containers.",
+				icon: { url: "" },
+			},
 		],
 		pc: [
 			{
@@ -369,6 +379,16 @@ const config = {
 				icon: {
 					url: "https://antigravity.google/assets/image/brand/antigravity-icon__full-color.svg",
 				},
+			},
+			{
+				name: "Gemini",
+				description: "AI assistant for research, reasoning, and coding.",
+				icon: { url: "" },
+			},
+			{
+				name: "T3 Code",
+				description: "A fast coding workspace for working with AI agents.",
+				icon: { url: "" },
 			},
 		],
 	},
