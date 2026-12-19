@@ -26,7 +26,7 @@ export default function NotFound() {
 				viewTransition
 				className={cn(
 					buttonVariants({ variant: "outline" }),
-					"min-h-11 transition-none",
+					"mt-8 min-h-11 transition-none",
 				)}
 			>
 				<ArrowLeft aria-hidden="true" className="size-4" />

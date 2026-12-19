@@ -19,15 +19,18 @@ export function LinkableHeading({
 	wrapperClassName?: string;
 }) {
 	const textId = useId();
+	const permalinkLabel = `Copy link to ${label.trim().replace(/\.$/, "")}`;
 	return (
 		<div className={cn("linkable-heading", wrapperClassName)}>
 			<Heading id={id} className={className} aria-labelledby={textId}>
 				<a
 					className="heading-permalink"
 					href={`#${encodeURIComponent(anchorId)}`}
-					aria-label={`Copy link to ${label.trim().replace(/\.$/, "")}`}
+					aria-label={permalinkLabel}
 					data-heading-permalink
-				/>
+				>
+					<span className="sr-only">{permalinkLabel}</span>
+				</a>
 				<span id={textId}>{children}</span>
 			</Heading>
 		</div>

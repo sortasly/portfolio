@@ -78,8 +78,9 @@ export function ProjectCard({
 					<Link
 						to={path}
 						viewTransition
-						aria-label={`Read about ${project.title}`}
-						className="block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+						tabIndex={-1}
+						aria-hidden="true"
+						className="block outline-none"
 					>
 						<ProjectBanner
 							project={project}
@@ -136,7 +137,7 @@ export function ProjectCard({
 						<Link
 							to={path}
 							viewTransition
-							aria-label={`Read about ${project.title}`}
+							aria-label={`Details about ${project.title}`}
 							className={cn(
 								buttonVariants({ variant: "secondary", size: "sm" }),
 								"min-h-11",
