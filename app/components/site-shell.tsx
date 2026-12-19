@@ -4,6 +4,7 @@ import {
 	Mail,
 	Monitor,
 	NotebookPen,
+	Search,
 	UserRound,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -17,6 +18,7 @@ import {
 import config from "../../config";
 import type { rootLoader } from "../lib/content-context";
 import { cn } from "../lib/utils";
+import { CommandPalette } from "./command-palette";
 import {
 	Tooltip,
 	TooltipContent,
@@ -83,7 +85,33 @@ export function SiteShell({
 		});
 	}
 	const previousPath = useRef(location.pathname);
+	const searchButtonRef = useRef<HTMLButtonElement>(null);
+	const [paletteOpen, setPaletteOpen] = useState(false);
+	const [shortcutHint, setShortcutHint] = useState("Ctrl K");
 	const [copiedLink, setCopiedLink] = useState<HTMLAnchorElement | null>(null);
+
+	useEffect(() => {
+		const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+		if (isApple) setShortcutHint("⌘K");
+	}, []);
+
+	useEffect(() => {
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (
+				event.repeat ||
+				event.altKey ||
+				event.shiftKey ||
+				!(event.metaKey || event.ctrlKey) ||
+				event.key.toLowerCase() !== "k"
+			) {
+				return;
+			}
+			event.preventDefault();
+			setPaletteOpen((prev) => !prev);
+		};
+		window.addEventListener("keydown", onKeyDown);
+		return () => window.removeEventListener("keydown", onKeyDown);
+	}, []);
 	useEffect(() => {
 		if (!copiedLink) return;
 		copiedLink.dataset.copied = "";
@@ -121,50 +149,81 @@ export function SiteShell({
 				>
 					Skip to content
 				</a>
-				<header className="sticky top-0 z-40 flex justify-center px-3 py-3 min-[801px]:py-6">
-					<nav
-						aria-label="Main navigation"
-						className="max-w-full rounded-2xl border bg-background/85 p-1 shadow-lg shadow-black/15 backdrop-blur-xl"
-					>
-						<ul className="flex items-center gap-0 min-[801px]:gap-1">
-							{navigation.map(({ to, label, icon: Icon }) => (
-								<li key={to}>
-									<Tooltip>
-										<TooltipTrigger
-											render={
-												<NavLink
-													to={to}
-													end={to === "/"}
-													viewTransition={location.pathname !== to}
-													aria-label={label}
-													aria-current={activeNavigation ? "page" : false}
-													className="flex size-11 items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground motion-reduce:transition-none min-[801px]:w-auto min-[801px]:px-3"
-												/>
-											}
-										>
-											<Icon className="size-[18px]" aria-hidden="true" />
-											<span
-												className={
-													to === "/"
-														? "sr-only"
-														: "sr-only min-[801px]:not-sr-only"
+				<header className="sticky top-0 z-40 flex justify-center px-2 py-3 min-[380px]:px-3 min-[801px]:py-6">
+					<div className="flex max-w-full items-center rounded-2xl border bg-background/85 p-1 shadow-lg shadow-black/15 backdrop-blur-xl">
+						<nav aria-label="Main navigation" className="min-w-0">
+							<ul className="flex items-center gap-0 min-[801px]:gap-1">
+								{navigation.map(({ to, label, icon: Icon }) => (
+									<li key={to}>
+										<Tooltip>
+											<TooltipTrigger
+												render={
+													<NavLink
+														to={to}
+														end={to === "/"}
+														viewTransition={location.pathname !== to}
+														aria-label={label}
+														aria-current={activeNavigation ? "page" : false}
+														className="flex size-10 items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground motion-reduce:transition-none min-[380px]:size-11 min-[801px]:w-auto min-[801px]:px-3"
+													/>
 												}
 											>
+												<Icon className="size-[18px]" aria-hidden="true" />
+												<span
+													className={
+														to === "/"
+															? "sr-only"
+															: "sr-only min-[801px]:not-sr-only"
+													}
+												>
+													{label}
+												</span>
+											</TooltipTrigger>
+											<TooltipContent
+												className="min-[801px]:hidden"
+												side="bottom"
+											>
 												{label}
-											</span>
-										</TooltipTrigger>
-										<TooltipContent
-											className="min-[801px]:hidden"
-											side="bottom"
-										>
-											{label}
-										</TooltipContent>
-									</Tooltip>
-								</li>
-							))}
-						</ul>
-					</nav>
+											</TooltipContent>
+										</Tooltip>
+									</li>
+								))}
+							</ul>
+						</nav>
+						<div
+							aria-hidden="true"
+							className="mx-0.5 h-5 w-px shrink-0 bg-border min-[801px]:mx-1 print:hidden"
+						/>
+						<Tooltip>
+							<TooltipTrigger
+								render={
+									<button
+										ref={searchButtonRef}
+										type="button"
+										aria-label="Search site"
+										aria-haspopup="dialog"
+										aria-expanded={paletteOpen}
+										onClick={() => setPaletteOpen(true)}
+										className="flex size-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none min-[380px]:size-11 min-[801px]:w-auto min-[801px]:px-2.5 print:hidden"
+									/>
+								}
+							>
+								<Search className="size-[18px] min-[801px]:size-4" aria-hidden="true" />
+								<kbd className="hidden rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground min-[801px]:inline-flex">
+									{shortcutHint}
+								</kbd>
+							</TooltipTrigger>
+							<TooltipContent side="bottom" className="min-[801px]:hidden">
+								Search
+							</TooltipContent>
+						</Tooltip>
+					</div>
 				</header>
+				<CommandPalette
+					open={paletteOpen}
+					onOpenChange={setPaletteOpen}
+					triggerRef={searchButtonRef}
+				/>
 				{/* biome-ignore lint/a11y/useKeyWithClickEvents: Delegated native anchor clicks include keyboard activation. */}
 				<main
 					id="main"
