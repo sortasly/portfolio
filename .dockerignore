@@ -4,7 +4,17 @@ build
 .cache
 .react-router
 app/app.generated.css
+tests
 test-results
 playwright-report
+src/fixtures
+src/**/*.test.ts
+public/img/og-concepts
 .env
 .env.*
+Dockerfile
+.dockerignore
+.gitignore
+biome.json
+bunfig.toml
+playwright.config.ts
