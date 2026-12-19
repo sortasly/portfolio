@@ -130,7 +130,7 @@ function SpecificationSection({
 								<CardContent className="space-y-3 p-4">
 									<LinkableHeading
 										as="h3"
-										anchorId={`hardware-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+										anchorId={`hardware-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
 										label={group.title}
 										className="text-sm font-semibold"
 									>
@@ -150,7 +150,9 @@ function SpecificationSection({
 					</div>
 				</div>
 			) : (
-				<p className="text-sm leading-6 text-muted-foreground">{emptyMessage}</p>
+				<p className="text-center text-sm leading-6 text-muted-foreground min-[801px]:text-left">
+					{emptyMessage}
+				</p>
 			)}
 		</section>
 	);

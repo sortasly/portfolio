@@ -95,7 +95,10 @@ export function ErrorBoundary() {
 					<p className="mt-6 text-base leading-relaxed text-muted-foreground">
 						{description}
 					</p>
-					<Link to="/" className={buttonVariants({ className: "mt-8" })}>
+					<Link
+						to="/"
+						className={buttonVariants({ className: "mt-8 min-h-11" })}
+					>
 						Back to home
 					</Link>
 				</section>

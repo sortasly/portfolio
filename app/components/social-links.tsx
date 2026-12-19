@@ -77,6 +77,25 @@ export function SocialLinks({
 	);
 }
 
+function SocialPlatformIcon({ social }: { social: SocialLink }) {
+	return (
+		<ConfigIcon
+			image={social.icon}
+			fallback={
+				["GitHub", "Discord"].includes(social.platform) ? (
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<use
+							href={`/public/img/technologies.svg#${social.platform.toLowerCase()}`}
+						/>
+					</svg>
+				) : (
+					<ExternalLink />
+				)
+			}
+		/>
+	);
+}
+
 function SocialLinkGroup({
 	links,
 	iconGrid,
@@ -110,22 +129,6 @@ function SocialLinkGroup({
 							: "min-h-10 gap-2 px-3 text-sm",
 					}),
 				};
-				const icon = (
-					<ConfigIcon
-						image={social.icon}
-						fallback={
-							["GitHub", "Discord"].includes(social.platform) ? (
-								<svg viewBox="0 0 24 24" aria-hidden="true">
-									<use
-										href={`/public/img/technologies.svg#${social.platform.toLowerCase()}`}
-									/>
-								</svg>
-							) : (
-								<ExternalLink />
-							)
-						}
-					/>
-				);
 
 				// Each icon spans two tracks so odd-length rows can start between columns.
 				const columnStart =
@@ -138,13 +141,13 @@ function SocialLinkGroup({
 						<TooltipTrigger
 							render={<a {...link} style={{ gridColumnStart: columnStart }} />}
 						>
-							{icon}
+							<SocialPlatformIcon social={social} />
 						</TooltipTrigger>
 						<TooltipContent>{social.platform}</TooltipContent>
 					</Tooltip>
 				) : (
 					<a key={social.platform} {...link}>
-						{icon}
+						<SocialPlatformIcon social={social} />
 						{social.platform}
 					</a>
 				);

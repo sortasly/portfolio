@@ -99,6 +99,7 @@ export default function Contact() {
 									})}
 								>
 									Visit server website
+									<span className="sr-only"> (opens in a new tab)</span>
 									<ExternalLink className="size-4" aria-hidden="true" />
 								</a>
 							</section>
