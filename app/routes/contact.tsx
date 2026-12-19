@@ -48,20 +48,22 @@ export default function Contact() {
 				<ContactForm siteKey={siteKey} />
 				<aside aria-label="Other ways to connect">
 					<Card className="gap-0 py-0 shadow-none">
-						<CardContent className="divide-y text-center min-[801px]:text-left">
-							<section className="space-y-3 py-6" aria-labelledby="discord">
-								<MessageCircle
-									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
-									aria-hidden="true"
-								/>
-								<LinkableHeading
-									wrapperClassName="block"
-									anchorId="discord"
-									label="Find me on Discord"
-									className="text-xl font-semibold tracking-tight"
-								>
-									Find me on Discord
-								</LinkableHeading>
+						<CardContent className="divide-y px-6 text-center min-[801px]:text-left">
+							<section className="space-y-4 py-6" aria-labelledby="discord">
+								<div className="space-y-2">
+									<MessageCircle
+										className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
+										aria-hidden="true"
+									/>
+									<LinkableHeading
+										wrapperClassName="block"
+										anchorId="discord"
+										label="Find me on Discord"
+										className="text-xl font-semibold tracking-tight"
+									>
+										Find me on Discord
+									</LinkableHeading>
+								</div>
 								<a
 									href={config.contact.discordProfile}
 									target="_blank"
@@ -76,32 +78,37 @@ export default function Contact() {
 									<ExternalLink className="size-4" aria-hidden="true" />
 								</a>
 							</section>
-							<section className="space-y-3 py-6" aria-labelledby="community">
-								<Globe
-									className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
-									aria-hidden="true"
-								/>
-								<div className="flex flex-wrap items-center justify-center gap-2 min-[801px]:justify-start">
+							<section className="space-y-4 py-6" aria-labelledby="community">
+								<div className="space-y-2">
+									<Globe
+										className="mx-auto size-5 text-muted-foreground min-[801px]:mx-0"
+										aria-hidden="true"
+									/>
 									<LinkableHeading
+										wrapperClassName="block"
 										anchorId="community"
 										label={config.contact.community.title}
 										className="text-xl font-semibold tracking-tight"
 									>
 										{config.contact.community.title}
 									</LinkableHeading>
-									<Badge variant="outline">{memberLabel}</Badge>
-									{onlineLabel ? (
-										<Badge
-											variant="secondary"
-											className="gap-1.5 font-normal text-muted-foreground"
-										>
-											<span
-												aria-hidden="true"
-												className="size-1.5 rounded-full bg-foreground/70"
-											/>
-											{onlineLabel}
+									<div className="flex flex-wrap items-center justify-center gap-2 pt-0.5 min-[801px]:justify-start">
+										<Badge variant="outline" className="tabular-nums">
+											{memberLabel}
 										</Badge>
-									) : null}
+										{onlineLabel ? (
+											<Badge
+												variant="secondary"
+												className="gap-1.5 font-normal text-muted-foreground tabular-nums"
+											>
+												<span
+													aria-hidden="true"
+													className="size-1.5 rounded-full bg-foreground/70"
+												/>
+												{onlineLabel}
+											</Badge>
+										) : null}
+									</div>
 								</div>
 								<p className="text-sm leading-relaxed text-muted-foreground">
 									{config.contact.community.description}
