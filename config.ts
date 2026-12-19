@@ -311,7 +311,9 @@ const config = {
 			{
 				name: "Dokploy",
 				description: "Self-hosted deployment platform for apps and containers.",
-				icon: { url: "" },
+				icon: {
+					url: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/dokploy.svg",
+				},
 			},
 		],
 		pc: [
@@ -383,12 +385,16 @@ const config = {
 			{
 				name: "Gemini",
 				description: "AI assistant for research, reasoning, and coding.",
-				icon: { url: "" },
+				icon: {
+					url: "https://upload.wikimedia.org/wikipedia/commons/1/1d/Google_Gemini_icon_2025.svg",
+				},
 			},
 			{
 				name: "T3 Code",
 				description: "A fast coding workspace for working with AI agents.",
-				icon: { url: "" },
+				icon: {
+					url: "https://raw.githubusercontent.com/pingdotgg/t3code/main/assets/prod/logo.svg",
+				},
 			},
 		],
 	},
