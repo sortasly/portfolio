@@ -383,3 +383,35 @@ test("keyboard route changes focus main while heading links and history retain t
 	await expect(main).toBeFocused();
 	await expectScrollPosition(page, 0);
 });
+
+test("project articles expose reading progress and previous/next pagination", async ({
+	page,
+}) => {
+	const response = await page.goto("/projects/bamu", {
+		waitUntil: "domcontentloaded",
+	});
+	expect(response?.status()).toBe(200);
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+	const progress = page.locator("[data-reading-progress]");
+	await expect(progress).toBeAttached();
+
+	const pagination = page.getByRole("navigation", {
+		name: "Project navigation",
+		exact: true,
+	});
+	await expect(pagination).toBeVisible();
+	const nextLink = pagination.getByRole("link", { name: /Keyzori/i });
+	await expect(nextLink).toHaveAttribute("href", "/projects/keyzori");
+	await nextLink.click();
+
+	await expect(page).toHaveURL("/projects/keyzori");
+	const keyzoriPagination = page.getByRole("navigation", {
+		name: "Project navigation",
+		exact: true,
+	});
+	await expect(keyzoriPagination).toBeVisible();
+	await expect(
+		keyzoriPagination.getByRole("link", { name: /bamu/i }),
+	).toHaveAttribute("href", "/projects/bamu");
+});
