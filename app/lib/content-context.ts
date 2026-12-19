@@ -16,8 +16,35 @@ export interface ClientAssets {
 
 export interface BootstrapData {
 	assets: ClientAssets;
+	publicAssets: Record<string, string>;
 	copyrightYear: number;
 	contactSiteKey: string;
+}
+
+/**
+ * Resolves a local `/public/...` asset URL to its content-hashed versioned URL
+ * using `publicAssets`. Strips any existing `?v=` parameter before lookup and
+ * leaves external or non-`/public/` URLs untouched.
+ */
+export function resolvePublicAsset(
+	url: string,
+	publicAssets?: Record<string, string>,
+): string {
+	if (!url.startsWith("/public/")) return url;
+	const hashIndex = url.indexOf("#");
+	const hash = hashIndex >= 0 ? url.slice(hashIndex) : "";
+	const withoutHash = hashIndex >= 0 ? url.slice(0, hashIndex) : url;
+	const queryIndex = withoutHash.indexOf("?");
+	const pathname =
+		queryIndex >= 0 ? withoutHash.slice(0, queryIndex) : withoutHash;
+	const query = queryIndex >= 0 ? withoutHash.slice(queryIndex + 1) : "";
+	const versioned = publicAssets?.[pathname];
+	if (!versioned) return url;
+	if (!query) return `${versioned}${hash}`;
+	const params = new URLSearchParams(query);
+	params.delete("v");
+	const rest = params.toString();
+	return rest ? `${versioned}&${rest}${hash}` : `${versioned}${hash}`;
 }
 
 export interface ContentHeading {
@@ -34,6 +61,8 @@ export interface ProjectArticle extends Project {
 export interface ProjectContent {
 	project: ProjectArticle;
 	related: Project | null;
+	previous: Project | null;
+	next: Project | null;
 }
 
 export interface NoteSummary
@@ -120,9 +149,18 @@ export async function noteLoader({
 	context,
 }: LoaderFunctionArgs) {
 	if (!params.slug) throw data("Note not found", { status: 404 });
-	const note = await context
-		.get(contentContext)
-		.note(params.slug, request.signal);
+	const service = context.get(contentContext);
+	const [note, notes] = await Promise.all([
+		service.note(params.slug, request.signal),
+		service.notes(request.signal),
+	]);
 	if (!note) throw data("Note not found", { status: 404 });
-	return { note, dateLabel: formatNoteDate(note.date) };
+	const index = notes.findIndex((entry) => entry.slug === note.slug);
+	return {
+		note,
+		dateLabel: formatNoteDate(note.date),
+		previous: index > 0 ? (notes[index - 1] ?? null) : null,
+		next:
+			index >= 0 && index < notes.length - 1 ? (notes[index + 1] ?? null) : null,
+	};
 }
