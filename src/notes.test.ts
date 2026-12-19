@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadNotes, parseNote, renderMarkdown } from "./notes";
+import { loadNotes, parseNote, renderMarkdown, sanitizeHtml } from "./notes";
 
 const source = (body: string, date = "2026-11-15") => `---
 title: "A useful note"
@@ -38,10 +38,12 @@ describe("Markdown notes", () => {
 		expect(note.html).toContain('type="checkbox"');
 		expect(note.html).toContain('class="table-scroll"');
 		expect(note.html).toContain('tabindex="0"');
+		expect(note.html).toContain('class="code-block"');
+		expect(note.html).toContain("data-code-block");
 		expect(note.html).toContain('data-language="ts"');
-		expect(note.html).toContain(
-			"&lt;script&gt;This is code, not HTML.&lt;/script&gt;",
-		);
+		expect(note.html).toContain("background-color:transparent");
+		expect(note.html).toMatch(/<span style="color:#[0-9a-f]{3,8}">const<\/span>/i);
+		expect(note.html).toContain("This is code, not HTML.");
 		expect(note.html).not.toContain("<script>");
 		expect(note.html).toContain('href="https://example.com/docs"');
 		expect(note.html).toContain('href="#note-tables"');
@@ -86,6 +88,110 @@ describe("Markdown notes", () => {
 		expect(rendered.html).not.toMatch(/href="javascript:/i);
 		expect(rendered.html).not.toContain('src="data:');
 		expect(rendered.html).toContain('href="mailto:hello@example.com"');
+	});
+
+	test("highlights fenced code blocks with Shiki and wraps them safely", async () => {
+		const rendered = await renderMarkdown(
+			[
+				"```ts",
+				'const greeting: string = "hello";',
+				"```",
+				"",
+				"```json",
+				'{"ok": true}',
+				"```",
+				"",
+				"```bash",
+				'echo "done"',
+				"```",
+				"",
+				"```unknown-lang",
+				"raw <tag> & content",
+				"```",
+				"",
+				"```",
+				"plain fenced block",
+				"```",
+			].join("\n"),
+		);
+
+		expect(rendered.html).toContain('class="code-block"');
+		expect(rendered.html).toContain("data-code-block");
+		expect(rendered.html).toContain('data-language="ts"');
+		expect(rendered.html).toContain('data-language="json"');
+		expect(rendered.html).toContain('data-language="bash"');
+		expect(rendered.html).toContain('data-language="unknown-lang"');
+		expect(rendered.html).toContain('data-language="text"');
+		expect(rendered.html).toContain("background-color:transparent");
+		expect(rendered.html).not.toContain("background-color:#0d1117");
+		expect(rendered.html).toMatch(
+			/<span style="color:#[0-9a-f]{3,8}">const<\/span>/i,
+		);
+		expect(rendered.html).toContain("raw ");
+		expect(rendered.html).not.toContain("<tag>");
+		expect(rendered.html).not.toContain("<script");
+		expect(rendered.html).not.toMatch(/\son[a-z]+\s*=/i);
+	});
+
+	test("sanitizes malicious code fence language tags and unsafe HTML/styles", async () => {
+		const rendered = await renderMarkdown(
+			[
+				'```ts" onclick="alert(1)',
+				'const x = "<script>alert(1)</script><img src=x onerror=alert(1)>";',
+				"```",
+			].join("\n"),
+		);
+		const foundEventAttrs: string[] = [];
+		const foundUnsafeTags: string[] = [];
+		await new HTMLRewriter()
+			.on("*", {
+				element(element) {
+					const tag = element.tagName.toLowerCase();
+					if (tag === "script" || tag === "img") foundUnsafeTags.push(tag);
+					for (const [name] of element.attributes) {
+						if (name.toLowerCase().startsWith("on")) {
+							foundEventAttrs.push(name);
+						}
+					}
+				},
+			})
+			.transform(new Response(rendered.html))
+			.text();
+		expect(foundEventAttrs).toEqual([]);
+		expect(foundUnsafeTags).toEqual([]);
+		expect(rendered.html).not.toContain("<script>");
+		expect(rendered.html).not.toContain("<img");
+		expect(rendered.html).toContain('data-language="text"');
+		expect(rendered.html).toContain("&#x3C;script>");
+		expect(rendered.html).toContain("&#x3C;img");
+
+		const sanitized = await sanitizeHtml(
+			[
+				'<div class="code-block" data-code-block style="position:fixed;color:#fff" onclick="alert(1)">',
+				'<pre class="shiki" style="background-color:transparent;background-image:url(javascript:alert(1));color:#e6edf3" tabindex="0">',
+				'<code><span style="color:#FF7B72;expression(alert(1));width:100vw" onmouseover="evil()">const</span></code>',
+				"</pre>",
+				"<script>alert(2)</script>",
+				'<a href="javascript:alert(3)" style="color:#fff">bad</a>',
+				'<img src="data:text/html,bad" alt="safe alt" onerror="evil()">',
+				"</div>",
+			].join(""),
+		);
+		expect(sanitized).toContain('class="code-block"');
+		expect(sanitized).toContain("data-code-block");
+		expect(sanitized).toContain('style="background-color:transparent;color:#e6edf3"');
+		expect(sanitized).toContain('<span style="color:#FF7B72">const</span>');
+		expect(sanitized).not.toContain("<script");
+		expect(sanitized).not.toContain("onclick");
+		expect(sanitized).not.toContain("onmouseover");
+		expect(sanitized).not.toContain("onerror");
+		expect(sanitized).not.toContain("position:fixed");
+		expect(sanitized).not.toContain("url(");
+		expect(sanitized).not.toContain("expression(");
+		expect(sanitized).not.toContain("width:100vw");
+		expect(sanitized).not.toContain("javascript:");
+		expect(sanitized).not.toContain("data:text/html");
+		expect(sanitized).toContain("safe alt");
 	});
 
 	test("validates front matter and real calendar dates", async () => {

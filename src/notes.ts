@@ -1,4 +1,214 @@
 import { join } from "node:path";
+import { createHighlighter, type Highlighter } from "shiki";
+
+const SHIKI_THEME = "github-dark-default";
+const SHIKI_LANGUAGES = [
+	"ts",
+	"tsx",
+	"js",
+	"jsx",
+	"json",
+	"bash",
+	"sh",
+	"shell",
+	"yaml",
+	"toml",
+	"sql",
+	"css",
+	"html",
+	"markdown",
+	"md",
+	"dockerfile",
+	"docker",
+	"diff",
+	"http",
+	"rust",
+	"go",
+	"python",
+	"c",
+	"cpp",
+	"xml",
+	"ini",
+] as const;
+
+const SAFE_LANGUAGE_PATTERN = /^[a-z0-9_+#.-]+$/;
+const DANGEROUS_ELEMENTS =
+	"script, style, iframe, object, embed, applet, base, form, meta, link";
+const SAFE_COLOR_VALUE = /^(?:#[0-9a-f]{3,8}|inherit|currentcolor|transparent)$/i;
+const SAFE_FONT_STYLE = /^(?:normal|italic|oblique)$/i;
+const SAFE_FONT_WEIGHT = /^(?:normal|bold|bolder|lighter|[1-9]00)$/i;
+const SAFE_TEXT_DECORATION =
+	/^(?:none|underline|line-through|overline)(?:\s+(?:underline|line-through|overline))*$/i;
+const UNSAFE_CSS_PATTERN = /url\s*\(|expression\s*\(|@import|javascript:|\\|\/\*|\*\/|[<>{}]/i;
+
+let highlighterPromise: Promise<Highlighter> | null = null;
+let loadedLanguageSet: Set<string> | null = null;
+
+async function getHighlighter(): Promise<Highlighter> {
+	if (!highlighterPromise) {
+		highlighterPromise = createHighlighter({
+			themes: [SHIKI_THEME],
+			langs: [...SHIKI_LANGUAGES],
+		})
+			.then((highlighter) => {
+				loadedLanguageSet = new Set(
+					highlighter.getLoadedLanguages().map((lang) => lang.toLowerCase()),
+				);
+				return highlighter;
+			})
+			.catch((error) => {
+				highlighterPromise = null;
+				loadedLanguageSet = null;
+				throw error;
+			});
+	}
+	return highlighterPromise;
+}
+
+function escapeHtml(value: string): string {
+	return value
+		.replaceAll("&", "&amp;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;");
+}
+
+function sanitizeStyleAttribute(style: string): string | null {
+	const safeDeclarations: string[] = [];
+	for (const rawDeclaration of style.split(";")) {
+		const trimmed = rawDeclaration.trim();
+		if (!trimmed) continue;
+		const colonIndex = trimmed.indexOf(":");
+		if (colonIndex === -1) continue;
+		const property = trimmed.slice(0, colonIndex).trim().toLowerCase();
+		const value = trimmed.slice(colonIndex + 1).trim();
+		if (!value || UNSAFE_CSS_PATTERN.test(value)) continue;
+
+		if (property === "color" && SAFE_COLOR_VALUE.test(value)) {
+			safeDeclarations.push(`color:${value}`);
+		} else if (
+			property === "background-color" &&
+			SAFE_COLOR_VALUE.test(value)
+		) {
+			safeDeclarations.push(`background-color:${value}`);
+		} else if (property === "font-style" && SAFE_FONT_STYLE.test(value)) {
+			safeDeclarations.push(`font-style:${value}`);
+		} else if (property === "font-weight" && SAFE_FONT_WEIGHT.test(value)) {
+			safeDeclarations.push(`font-weight:${value}`);
+		} else if (
+			property === "text-decoration" &&
+			SAFE_TEXT_DECORATION.test(value)
+		) {
+			safeDeclarations.push(`text-decoration:${value}`);
+		}
+	}
+	return safeDeclarations.length > 0 ? safeDeclarations.join(";") : null;
+}
+
+function normalizeLanguage(rawLanguage: string | undefined): {
+	shikiLang: string;
+	displayLang: string;
+} {
+	const token = rawLanguage?.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
+	if (!token || !SAFE_LANGUAGE_PATTERN.test(token)) {
+		return { shikiLang: "text", displayLang: "text" };
+	}
+	if (token === "txt" || token === "text") {
+		return { shikiLang: "text", displayLang: "text" };
+	}
+	if (loadedLanguageSet?.has(token)) {
+		return { shikiLang: token, displayLang: token };
+	}
+	return { shikiLang: "text", displayLang: token };
+}
+
+function stripBackgroundColor(styleValue: string): string {
+	const declarations = styleValue
+		.split(";")
+		.map((part) => part.trim())
+		.filter(
+			(part) =>
+				part.length > 0 && !part.toLowerCase().startsWith("background-color:"),
+		);
+	declarations.unshift("background-color:transparent");
+	return declarations.join(";");
+}
+
+async function renderCodeBlock(
+	rawCode: string,
+	rawLanguage: string | undefined,
+): Promise<string> {
+	const code = rawCode.replace(/\r?\n$/, "");
+	let highlighter: Highlighter | null = null;
+	try {
+		highlighter = await getHighlighter();
+	} catch {
+		highlighter = null;
+	}
+
+	const { shikiLang, displayLang } = normalizeLanguage(rawLanguage);
+	let preHtml: string;
+	if (highlighter) {
+		try {
+			preHtml = highlighter.codeToHtml(code, {
+				lang: shikiLang,
+				theme: SHIKI_THEME,
+				transformers: [
+					{
+						pre(node) {
+							const currentStyle =
+								typeof node.properties.style === "string"
+									? node.properties.style
+									: "";
+							node.properties.style = stripBackgroundColor(currentStyle);
+							node.properties.tabindex = "0";
+							node.properties["aria-label"] = "Code example";
+						},
+					},
+				],
+			});
+		} catch {
+			preHtml = `<pre class="shiki ${SHIKI_THEME}" style="background-color:transparent" tabindex="0" aria-label="Code example"><code>${escapeHtml(code)}</code></pre>`;
+		}
+	} else {
+		preHtml = `<pre class="shiki ${SHIKI_THEME}" style="background-color:transparent" tabindex="0" aria-label="Code example"><code>${escapeHtml(code)}</code></pre>`;
+	}
+
+	return `<div class="code-block" data-code-block data-language="${escapeHtml(displayLang)}">${preHtml}</div>`;
+}
+
+function sanitizeElement(element: HTMLRewriterTypes.Element) {
+	const tag = element.tagName.toLowerCase();
+	const attrsToRemove: string[] = [];
+	const attrsToSet: Array<[string, string]> = [];
+
+	for (const [name, value] of element.attributes) {
+		const lower = name.toLowerCase();
+		if (lower.startsWith("on")) {
+			attrsToRemove.push(name);
+			continue;
+		}
+		if (lower === "style") {
+			if (tag !== "pre" && tag !== "span") {
+				attrsToRemove.push(name);
+				continue;
+			}
+			const safeStyle = sanitizeStyleAttribute(value);
+			if (safeStyle) {
+				attrsToSet.push([name, safeStyle]);
+			} else {
+				attrsToRemove.push(name);
+			}
+		}
+	}
+
+	for (const name of attrsToRemove) {
+		element.removeAttribute(name);
+	}
+	for (const [name, value] of attrsToSet) {
+		element.setAttribute(name, value);
+	}
+}
 
 export interface NoteHeading {
 	id: string;
@@ -44,6 +254,7 @@ export async function renderMarkdown(
 	};
 	const generated = Bun.markdown.html(markdown, options);
 	const headings: NoteHeading[] = [];
+	const codeBlocks: Array<{ code: string; language?: string }> = [];
 	const anchors = new Map<string, string>();
 	const usedIds = new Set<string>();
 	// The shared page header already supplies the page's h1.
@@ -67,13 +278,27 @@ export async function renderMarkdown(
 				});
 				return "";
 			},
+			code(text, metadata) {
+				codeBlocks.push({
+					code: text,
+					language: metadata?.language,
+				});
+				return "";
+			},
 		},
 		options,
 	);
+	const renderedCodeBlocks =
+		codeBlocks.length > 0
+			? await Promise.all(
+					codeBlocks.map((block) => renderCodeBlock(block.code, block.language)),
+				)
+			: [];
 	let tableIndex = 0;
 	let headingIndex = 0;
+	let codeBlockIndex = 0;
 
-	const html = await new HTMLRewriter()
+	const transformed = await new HTMLRewriter()
 		.on("h1, h2, h3, h4, h5, h6", {
 			element(element) {
 				const heading = headings[headingIndex++];
@@ -83,11 +308,7 @@ export async function renderMarkdown(
 				const label = heading.text || "section";
 				element.setAttribute("class", "markdown-linkable-heading");
 				element.setAttribute("aria-label", label);
-				const attributeLabel = label
-					.replaceAll("&", "&amp;")
-					.replaceAll('"', "&quot;")
-					.replaceAll("<", "&lt;")
-					.replaceAll(">", "&gt;");
+				const attributeLabel = escapeHtml(label);
 				element.prepend(
 					`<a class="heading-permalink" href="#${encodeURIComponent(heading.id)}" aria-label="Copy link to ${attributeLabel}" data-heading-permalink></a>`,
 					{ html: true },
@@ -105,16 +326,13 @@ export async function renderMarkdown(
 		})
 		.on("pre", {
 			element(element) {
+				const rendered = renderedCodeBlocks[codeBlockIndex++];
+				if (rendered) {
+					element.replace(rendered, { html: true });
+					return;
+				}
 				element.setAttribute("tabindex", "0");
 				element.setAttribute("aria-label", "Code example");
-			},
-		})
-		.on("pre code", {
-			element(element) {
-				const language = element
-					.getAttribute("class")
-					?.match(/(?:^|\s)language-([^\s]+)/)?.[1];
-				if (language) element.setAttribute("data-language", language);
 			},
 		})
 		.on("img", {
@@ -149,7 +367,40 @@ export async function renderMarkdown(
 		.transform(new Response(generated))
 		.text();
 
+	const html = await sanitizeHtml(transformed);
+
 	return { html, headings };
+}
+
+/** Sanitize rendered HTML while preserving safe Shiki inline color styles. */
+export async function sanitizeHtml(input: string): Promise<string> {
+	return new HTMLRewriter()
+		.on(DANGEROUS_ELEMENTS, {
+			element(element) {
+				element.remove();
+			},
+		})
+		.on("*", {
+			element(element) {
+				sanitizeElement(element);
+			},
+		})
+		.on("a[href]", {
+			element(element) {
+				if (!isSafeUrl(element.getAttribute("href") ?? "")) {
+					element.removeAttribute("href");
+				}
+			},
+		})
+		.on("img[src]", {
+			element(element) {
+				if (!isSafeUrl(element.getAttribute("src") ?? "", true)) {
+					element.replace(element.getAttribute("alt") ?? "");
+				}
+			},
+		})
+		.transform(new Response(input))
+		.text();
 }
 
 export async function parseNote(
