@@ -241,6 +241,16 @@ export async function buildClient(production: boolean): Promise<ClientAssets> {
 	return assets;
 }
 
+function isValidAssetUrl(value: unknown): value is string {
+	return (
+		typeof value === "string" &&
+		value.startsWith(publicPath) &&
+		value.length > publicPath.length &&
+		!value.includes("..") &&
+		!value.includes("\\")
+	);
+}
+
 /** Loads the manifest produced by buildClient; production never compiles CSS. */
 export async function loadClientAssets(): Promise<ClientAssets> {
 	const file = Bun.file(manifestPath);
@@ -254,15 +264,11 @@ export async function loadClientAssets(): Promise<ClientAssets> {
 		!value ||
 		typeof value !== "object" ||
 		!("entry" in value) ||
-		typeof value.entry !== "string" ||
-		!value.entry.startsWith(publicPath) ||
+		!isValidAssetUrl(value.entry) ||
 		!("styles" in value) ||
 		!Array.isArray(value.styles) ||
 		value.styles.length === 0 ||
-		!value.styles.every(
-			(style): style is string =>
-				typeof style === "string" && style.startsWith(publicPath),
-		)
+		!value.styles.every(isValidAssetUrl)
 	) {
 		throw new Error("Client manifest is invalid. Rebuild the browser assets.");
 	}
