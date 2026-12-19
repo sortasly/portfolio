@@ -561,10 +561,12 @@
 				border-color: #d4d4d8;
 			}
 			&:where(.code-copy-button) {
-				display: none !important;
+				display: none;
 			}
 			&:where(pre, pre.shiki, pre.shiki span) {
+				/* biome-ignore lint/complexity/noImportantStyles: Overrides Shiki inline styles in print media. */
 				color: #111111 !important;
+				/* biome-ignore lint/complexity/noImportantStyles: Overrides Shiki inline styles in print media. */
 				background-color: transparent !important;
 			}
 			&:where(pre) {

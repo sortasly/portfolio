@@ -1,17 +1,23 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
-import { Link, useLoaderData } from "react-router";
+import { ArrowRight, ExternalLink, FileText } from "lucide-react";
+import { useState } from "react";
+import { Link, useLoaderData, useRouteLoaderData } from "react-router";
 import config from "../../config";
-import { LiveClock } from "../components/live-clock";
 import { LinkableHeading } from "../components/linkable-heading";
+import { LiveClock } from "../components/live-clock";
 import { PageHeading } from "../components/page-heading";
 import { PageMeta } from "../components/page-meta";
+import { ResumePreviewModal } from "../components/resume-preview-modal";
 import { SiteAvatar } from "../components/site-avatar";
 import { SocialLinks } from "../components/social-links";
 import { TechnologyIcon } from "../components/technology-badge";
 import { Badge } from "../components/ui/badge";
-import { buttonVariants } from "../components/ui/button";
+import { Button, buttonVariants } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
-import type { aboutLoader } from "../lib/content-context";
+import {
+	type aboutLoader,
+	resolvePublicAsset,
+	type rootLoader,
+} from "../lib/content-context";
 import { cn } from "../lib/utils";
 
 const principles = [
@@ -73,6 +79,13 @@ const toolkit = Array.from(
 
 export default function About() {
 	const loaderData = useLoaderData<typeof aboutLoader>();
+	const rootData = useRouteLoaderData<typeof rootLoader>("root");
+	const resumeUrl = resolvePublicAsset(
+		"/public/resume.pdf",
+		rootData?.publicAssets,
+	);
+	const [resumePreviewOpen, setResumePreviewOpen] = useState(false);
+
 	return (
 		<>
 			<PageMeta
@@ -130,9 +143,18 @@ export default function About() {
 								</div>
 							</dl>
 
-							<div className="mt-6 flex w-full flex-col items-center gap-3 border-t pt-5">
+							<div className="mt-6 flex w-full flex-col items-center gap-3 border-t pt-5 print:hidden">
+								<Button
+									type="button"
+									variant="outline"
+									onClick={() => setResumePreviewOpen(true)}
+									className="min-h-11 w-full max-w-52"
+								>
+									<FileText aria-hidden="true" className="size-4" />
+									Preview resume
+								</Button>
 								<a
-									href="/public/resume.pdf?v=c0f4feaf"
+									href={resumeUrl}
 									target="_blank"
 									rel="noopener noreferrer"
 									className={cn(
@@ -308,6 +330,11 @@ export default function About() {
 					</div>
 				</div>
 			</div>
+			<ResumePreviewModal
+				open={resumePreviewOpen}
+				onClose={() => setResumePreviewOpen(false)}
+				resumeUrl={resumeUrl}
+			/>
 		</>
 	);
 }
