@@ -11,6 +11,7 @@ import {
 } from "react-router";
 import config from "../config";
 import type { ClientAssets, rootLoader } from "./lib/content-context";
+import { useNonce } from "./lib/nonce-context";
 import { PageMeta } from "./components/page-meta";
 import { SiteShell } from "./components/site-shell";
 import { buttonVariants } from "./components/ui/button";
@@ -22,6 +23,7 @@ function Document({
 	assets?: ClientAssets;
 }) {
 	const { hash } = useLocation();
+	const nonce = useNonce();
 	const [hydrated, setHydrated] = useState(false);
 	useEffect(() => setHydrated(true), []);
 
@@ -48,8 +50,10 @@ function Document({
 			</head>
 			<body id="top">
 				{children}
-				<ScrollRestoration />
-				{assets?.entry ? <script type="module" src={assets.entry} /> : null}
+				<ScrollRestoration nonce={nonce} />
+				{assets?.entry ? (
+					<script type="module" src={assets.entry} nonce={nonce} />
+				) : null}
 			</body>
 		</html>
 	);
