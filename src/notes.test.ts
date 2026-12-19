@@ -80,10 +80,10 @@ describe("Markdown notes", () => {
 
 	test("keeps literal HTML inert and rejects executable link protocols", async () => {
 		const rendered = await renderMarkdown(
-			'<script>alert("test")</script>\n\n[Bad](javascript:alert%281%29)\n\n![Bad](data:text/html,bad)\n\n[Good](mailto:hello@example.com)',
+			'<script>alert("test")</script>\n\n[Bad](javascript:alert%281%29)\n\n[Mixed](JaVaScRiPt:alert%281%29)\n\n![Bad](data:text/html,bad)\n\n[Good](mailto:hello@example.com)',
 		);
 		expect(rendered.html).not.toContain("<script");
-		expect(rendered.html).not.toContain('href="javascript:');
+		expect(rendered.html).not.toMatch(/href="javascript:/i);
 		expect(rendered.html).not.toContain('src="data:');
 		expect(rendered.html).toContain('href="mailto:hello@example.com"');
 	});
@@ -92,6 +92,9 @@ describe("Markdown notes", () => {
 		await expect(parseNote("## No metadata", "no-metadata")).rejects.toThrow(
 			"front matter",
 		);
+		await expect(
+			parseNote("---\ntitle: [unterminated\n---\n\nContent", "bad-yaml"),
+		).rejects.toThrow('Note "bad-yaml.md": invalid YAML front matter');
 		await expect(parseNote(source("Content"), "Bad Name")).rejects.toThrow(
 			"filename",
 		);

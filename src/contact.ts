@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { BlockList, isIP } from "node:net";
 import { RedisClient } from "bun";
+import { securityHeaders } from "./http";
 
 export interface ContactSettings {
 	secret: string;
@@ -51,11 +52,16 @@ export function clientIp(request: Request, peerIp: string, railway: boolean) {
 		railway &&
 		version &&
 		cloudflare.check(ip, version === 6 ? "ipv6" : "ipv4")
-	)
-		ip = request.headers.get("cf-connecting-ip") ?? ip;
-	if (!isIP(ip)) return "";
+	) {
+		const cfIp = request.headers.get("cf-connecting-ip")?.trim();
+		if (cfIp) ip = cfIp;
+	}
+	const finalVersion = isIP(ip);
+	if (!finalVersion) return "";
 	// URL parsing canonicalizes equivalent IPv6 spellings.
-	return isIP(ip) === 6 ? new URL(`http://[${ip}]`).hostname.slice(1, -1) : ip;
+	return finalVersion === 6
+		? new URL(`http://[${ip}]`).hostname.slice(1, -1)
+		: ip;
 }
 
 // Check and consume all buckets atomically, across replicas and restarts.
@@ -128,6 +134,7 @@ const reply = (status: number, message: string, retry?: number) =>
 		{
 			status,
 			headers: {
+				...securityHeaders,
 				"cache-control": "no-store",
 				...(retry ? { "retry-after": String(retry) } : {}),
 			},
@@ -153,8 +160,11 @@ export function createContactHandler(
 		if (!origins.has(request.headers.get("origin") ?? ""))
 			return reply(403, "Please send your message from this website.");
 		if (
-			request.headers.get("content-type")?.split(";")[0]?.trim() !==
-			"application/json"
+			request.headers
+				.get("content-type")
+				?.split(";")[0]
+				?.trim()
+				.toLowerCase() !== "application/json"
 		)
 			return reply(415, "Expected a JSON message.");
 		if (Number(request.headers.get("content-length")) > 16384)
@@ -206,7 +216,10 @@ export function createContactHandler(
 			typeof name !== "string" ||
 			!name.trim() ||
 			name.length > 80 ||
-			Array.from(name).some((character) => character.charCodeAt(0) < 32) ||
+			Array.from(name).some((character) => {
+				const code = character.codePointAt(0) ?? 0;
+				return code < 32 || (code >= 0x7f && code <= 0x9f);
+			}) ||
 			typeof email !== "string" ||
 			email.length > 254 ||
 			!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||

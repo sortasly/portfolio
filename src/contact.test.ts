@@ -110,6 +110,16 @@ describe("contact security and delivery", () => {
 		expect(
 			clientIp(
 				request(valid, {
+					"x-real-ip": "104.16.0.1",
+					"cf-connecting-ip": "   ",
+				}),
+				"127.0.0.1",
+				true,
+			),
+		).toBe("104.16.0.1");
+		expect(
+			clientIp(
+				request(valid, {
 					"x-real-ip": "192.0.2.1",
 					"cf-connecting-ip": "192.0.2.4",
 				}),
@@ -122,6 +132,11 @@ describe("contact security and delivery", () => {
 		const { handler, calls } = harness();
 		const response = await handler(request());
 		expect(response.status).toBe(200);
+		expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(response.headers.get("referrer-policy")).toBe(
+			"strict-origin-when-cross-origin",
+		);
+		expect(response.headers.get("x-frame-options")).toBe("DENY");
 		expect(calls).toHaveLength(2);
 		expect(calls[1]?.url).toContain("wait=true");
 		const payload = JSON.parse(calls[1]?.body ?? "{}");
@@ -160,6 +175,8 @@ describe("contact security and delivery", () => {
 			null,
 			[],
 			{ ...valid, name: " " },
+			{ ...valid, name: "Alice\x7f" },
+			{ ...valid, name: "Alice\u0085Bob" },
 			{ ...valid, email: "invalid" },
 			{ ...valid, message: "a".repeat(3001) },
 		])
@@ -168,6 +185,13 @@ describe("contact security and delivery", () => {
 			(await handler(request({ ...valid, message: "a".repeat(17000) }))).status,
 		).toBe(413);
 		expect(calls).toHaveLength(0);
+	});
+	test("accepts case-insensitive JSON content-type", async () => {
+		const { handler } = harness();
+		const response = await handler(
+			request(valid, { "content-type": "Application/JSON; charset=utf-8" }),
+		);
+		expect(response.status).toBe(200);
 	});
 	test("attempt limits apply before external requests", async () => {
 		const { handler, calls } = harness({ limit: async () => 42 });
