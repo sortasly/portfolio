@@ -11,6 +11,7 @@ import {
 	useState,
 } from "react";
 import { acquireTurnstileScript } from "../lib/turnstile.client";
+import { cn } from "../lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -22,16 +23,65 @@ type ContactFormProps = {
 
 type WidgetSize = "compact" | "flexible";
 type Feedback = { message: string; error: boolean };
+type ContactDraft = { name: string; email: string; message: string };
 type PendingRequest = {
 	controller: AbortController;
 	timer: ReturnType<typeof setTimeout>;
 };
+
+const MESSAGE_LIMIT = 3000;
+const MESSAGE_WARN_THRESHOLD = 2700;
+const DRAFT_STORAGE_KEY = "contact-form-draft-v1";
+const countFormat = new Intl.NumberFormat("en-US");
 
 const VERIFICATION_PROMPT = "Complete verification to send your message.";
 const VERIFICATION_UNAVAILABLE =
 	"Verification unavailable. Retry verification or contact me on Discord.";
 const DELIVERY_UNCONFIRMED =
 	"Delivery could not be confirmed. Please try Discord or try again later.";
+
+function readDraft(): ContactDraft | null {
+	try {
+		const raw = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+		if (!raw) return null;
+		const parsed: unknown = JSON.parse(raw);
+		if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+			return null;
+		}
+		const record = parsed as Record<string, unknown>;
+		const name = typeof record.name === "string" ? record.name.slice(0, 80) : "";
+		const email =
+			typeof record.email === "string" ? record.email.slice(0, 254) : "";
+		const message =
+			typeof record.message === "string"
+				? record.message.slice(0, MESSAGE_LIMIT)
+				: "";
+		if (!name && !email && !message) return null;
+		return { name, email, message };
+	} catch {
+		return null;
+	}
+}
+
+function writeDraft(draft: ContactDraft) {
+	try {
+		if (!draft.name && !draft.email && !draft.message) {
+			window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+			return;
+		}
+		window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+	} catch {
+		// Ignore storage quota or restricted-context errors.
+	}
+}
+
+function clearStoredDraft() {
+	try {
+		window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+	} catch {
+		// Ignore restricted-context errors.
+	}
+}
 
 export function ContactForm(props: ContactFormProps) {
 	const siteKey = props.siteKey.trim();
@@ -42,6 +92,7 @@ export function ContactForm(props: ContactFormProps) {
 function ContactFormContent({ siteKey }: ContactFormProps) {
 	const id = useId();
 	const mounted = useRef(false);
+	const nameInputRef = useRef<HTMLInputElement | null>(null);
 	const widget = useRef<TurnstileInstance | null>(null);
 	const container = useRef<HTMLDivElement | null>(null);
 	const request = useRef<PendingRequest | null>(null);
@@ -56,6 +107,10 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 	);
 	const [token, setToken] = useState("");
 	const [sending, setSending] = useState(false);
+	const [nameValue, setNameValue] = useState("");
+	const [emailValue, setEmailValue] = useState("");
+	const [messageValue, setMessageValue] = useState("");
+	const [draftRestored, setDraftRestored] = useState(false);
 	const [feedback, setFeedback] = useState<Feedback>({
 		message: "",
 		error: false,
@@ -97,6 +152,15 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 			20_000,
 		);
 	}, [unavailable]);
+
+	useEffect(() => {
+		const saved = readDraft();
+		if (!saved) return;
+		setNameValue(saved.name);
+		setEmailValue(saved.email);
+		setMessageValue(saved.message);
+		setDraftRestored(true);
+	}, []);
 
 	useEffect(() => {
 		mounted.current = true;
@@ -210,9 +274,15 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 			field.value = field.value.trim();
 			field.setCustomValidity("");
 		}
-		const name = nameField.value;
-		const email = emailField.value;
-		const message = messageField.value;
+		const name = nameField.value.trim();
+		const email = emailField.value.trim();
+		const message = messageField.value.trim();
+		nameField.value = name;
+		emailField.value = email;
+		messageField.value = message;
+		setNameValue(name);
+		setEmailValue(email);
+		setMessageValue(message);
 		nameField.setCustomValidity(
 			!name
 				? "Please enter your name."
@@ -232,7 +302,7 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 		messageField.setCustomValidity(
 			!message
 				? "Please enter your message."
-				: message.length > 3000
+				: message.length > MESSAGE_LIMIT
 					? "Please keep your message to 3,000 characters or fewer."
 					: "",
 		);
@@ -284,7 +354,14 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 							: "Unable to send. Please try Discord or try again later.",
 				error: !delivered,
 			});
-			if (delivered) form.reset();
+			if (delivered) {
+				form.reset();
+				setNameValue("");
+				setEmailValue("");
+				setMessageValue("");
+				setDraftRestored(false);
+				clearStoredDraft();
+			}
 		} catch {
 			if (mounted.current && request.current === pending)
 				setFeedback({ message: DELIVERY_UNCONFIRMED, error: true });
@@ -298,6 +375,33 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 			}
 		}
 	}
+
+	const handleFieldChange = (
+		field: keyof ContactDraft,
+		value: string,
+	) => {
+		const nextDraft: ContactDraft = {
+			name: nameValue,
+			email: emailValue,
+			message: messageValue,
+			[field]: value,
+		};
+		if (field === "name") setNameValue(value);
+		else if (field === "email") setEmailValue(value);
+		else setMessageValue(value);
+		writeDraft(nextDraft);
+	};
+
+	const handleClearDraft = () => {
+		setNameValue("");
+		setEmailValue("");
+		setMessageValue("");
+		setDraftRestored(false);
+		clearStoredDraft();
+		nameInputRef.current?.focus();
+	};
+
+	const nearLimit = messageValue.length >= MESSAGE_WARN_THRESHOLD;
 
 	return (
 		<section
@@ -328,17 +432,37 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 				aria-busy={sending}
 				className="mt-8 grid min-w-0 gap-6"
 			>
+				{draftRestored ? (
+					<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+						<span role="status">Draft restored</span>
+						<Button
+							type="button"
+							variant="ghost"
+							size="sm"
+							disabled={sending}
+							onClick={handleClearDraft}
+							className="h-auto min-h-8 px-2.5 py-1 text-xs"
+						>
+							Clear draft
+						</Button>
+					</div>
+				) : null}
 				<div className="grid min-w-0 gap-5 @min-[28rem]:grid-cols-2">
 					<div className="min-w-0 space-y-2">
 						<Label htmlFor={`${id}-name`}>Your name</Label>
 						<Input
+							ref={nameInputRef}
 							id={`${id}-name`}
 							name="name"
+							value={nameValue}
 							autoComplete="name"
 							placeholder="What should I call you?"
 							maxLength={80}
 							required
 							readOnly={sending}
+							onChange={(event) =>
+								handleFieldChange("name", event.currentTarget.value)
+							}
 							onInput={(event) => event.currentTarget.setCustomValidity("")}
 							className="h-12 min-w-0 bg-background text-base transition-none"
 						/>
@@ -349,6 +473,7 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 							id={`${id}-email`}
 							name="email"
 							type="email"
+							value={emailValue}
 							autoComplete="email"
 							inputMode="email"
 							autoCapitalize="none"
@@ -358,6 +483,9 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 							maxLength={254}
 							required
 							readOnly={sending}
+							onChange={(event) =>
+								handleFieldChange("email", event.currentTarget.value)
+							}
 							onInput={(event) => event.currentTarget.setCustomValidity("")}
 							className="h-12 min-w-0 bg-background text-base transition-none"
 						/>
@@ -369,20 +497,34 @@ function ContactFormContent({ siteKey }: ContactFormProps) {
 						id={`${id}-message`}
 						name="message"
 						rows={6}
+						value={messageValue}
 						placeholder="Tell me a little about it…"
-						maxLength={3000}
+						maxLength={MESSAGE_LIMIT}
 						required
 						readOnly={sending}
 						aria-describedby={`${id}-message-hint`}
+						onChange={(event) =>
+							handleFieldChange("message", event.currentTarget.value)
+						}
 						onInput={(event) => event.currentTarget.setCustomValidity("")}
 						className="min-h-40 min-w-0 resize-y bg-background text-base transition-none"
 					/>
-					<p
-						id={`${id}-message-hint`}
-						className="text-xs leading-relaxed text-muted-foreground"
-					>
-						Up to 3,000 characters. All fields are required.
-					</p>
+					<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+						<p id={`${id}-message-hint`}>
+							Up to 3,000 characters. All fields are required.
+						</p>
+						<span
+							data-char-count=""
+							aria-live={nearLimit ? "polite" : "off"}
+							aria-atomic="true"
+							className={cn(
+								"shrink-0 font-mono tabular-nums",
+								nearLimit && "font-medium text-foreground",
+							)}
+						>
+							{countFormat.format(messageValue.length)} / 3,000
+						</span>
+					</div>
 				</div>
 				<div className="grid min-w-0 justify-items-center gap-3">
 					<div ref={container} className="flex min-w-0 w-full justify-center">
