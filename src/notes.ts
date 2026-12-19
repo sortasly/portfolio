@@ -142,7 +142,7 @@ export async function renderMarkdown(
 						// Keep a literal fragment if it wasn't URI-encoded.
 					}
 					const id = anchors.get(fragment);
-					if (id) element.setAttribute("href", `#${id}`);
+					if (id) element.setAttribute("href", `#${encodeURIComponent(id)}`);
 				}
 			},
 		})
@@ -166,7 +166,14 @@ export async function parseNote(
 		/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/,
 	);
 	if (!match) return fail("add YAML front matter between --- lines");
-	const metadata = Bun.YAML.parse(match[1] ?? "");
+	let metadata: unknown;
+	try {
+		metadata = Bun.YAML.parse(match[1] ?? "");
+	} catch (error) {
+		const reason =
+			error instanceof Error && error.message ? error.message : "syntax error";
+		fail(`invalid YAML front matter (${reason})`);
+	}
 	if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
 		fail("front matter must be a YAML mapping");
 	}
