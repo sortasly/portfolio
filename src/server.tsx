@@ -19,6 +19,7 @@ import { routes } from "../app/router";
 import config from "../config";
 import { buildClient, loadClientAssets } from "../scripts/build-client";
 import { createContactHandler, redisLimiter } from "./contact";
+import { etagMatches, securityHeaders } from "./http";
 import { handleScript } from "./scripts";
 
 type ContactHandler = (request: Request, peerIp: string) => Promise<Response>;
@@ -31,11 +32,72 @@ export interface ServerOptions {
 	contact?: ContactHandler;
 }
 
-const securityHeaders = {
-	"referrer-policy": "strict-origin-when-cross-origin",
-	"x-content-type-options": "nosniff",
-};
+const documentContentSecurityPolicy = [
+	"default-src 'self'",
+	"base-uri 'self'",
+	"form-action 'self'",
+	"frame-ancestors 'none'",
+	"object-src 'none'",
+	"script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com",
+	"style-src 'self' 'unsafe-inline'",
+	"font-src 'self'",
+	"img-src 'self' data: https:",
+	"connect-src 'self' https://challenges.cloudflare.com",
+	"frame-src https://challenges.cloudflare.com",
+].join("; ");
 const staticHandler = createStaticHandler(routes);
+
+function escapeXml(value: string) {
+	return value
+		.replaceAll("&", "&amp;")
+		.replaceAll("<", "&lt;")
+		.replaceAll(">", "&gt;")
+		.replaceAll('"', "&quot;")
+		.replaceAll("'", "&apos;");
+}
+
+function withSecurityHeaders(response: Response): Response {
+	const headers = new Headers(response.headers);
+	for (const [name, value] of Object.entries(securityHeaders)) {
+		if (!headers.has(name)) headers.set(name, value);
+	}
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
+	});
+}
+
+function text(
+	body: string | null,
+	status = 200,
+	extraHeaders: Record<string, string> = {},
+) {
+	return new Response(body, {
+		status,
+		headers: {
+			...securityHeaders,
+			"content-type": "text/plain; charset=utf-8",
+			...extraHeaders,
+		},
+	});
+}
+
+function redirectResponse(location: string, status = 308) {
+	return new Response(null, {
+		status,
+		headers: { ...securityHeaders, location },
+	});
+}
+
+function resolvePort(value: string | undefined): number {
+	if (!value) return 3000;
+	const parsed = Number(value);
+	if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65535) {
+		throw new Error(`Invalid PORT value: ${value}`);
+	}
+	return parsed;
+}
 
 function json(value: unknown, status = 200) {
 	return Response.json(value, {
@@ -70,10 +132,7 @@ async function assetResponse(
 	immutable: boolean,
 ) {
 	if (request.method !== "GET" && request.method !== "HEAD") {
-		return new Response("Method not allowed", {
-			status: 405,
-			headers: { allow: "GET, HEAD" },
-		});
+		return text("Method not allowed", 405, { allow: "GET, HEAD" });
 	}
 	let pathname: string;
 	try {
@@ -81,10 +140,10 @@ async function assetResponse(
 			new URL(request.url).pathname.slice(prefix.length),
 		);
 	} catch {
-		return new Response("Invalid asset path", { status: 400 });
+		return text("Invalid asset path", 400);
 	}
 	if (!pathname || pathname.includes("\0") || pathname.includes("\\")) {
-		return new Response("Not found", { status: 404 });
+		return text("Not found", 404);
 	}
 	const root = resolve(directory);
 	const filename = resolve(root, pathname);
@@ -95,29 +154,38 @@ async function assetResponse(
 		inside.startsWith("..\\") ||
 		isAbsolute(inside)
 	) {
-		return new Response("Invalid asset path", { status: 400 });
+		return text("Invalid asset path", 400);
 	}
+	let fileStat: Awaited<ReturnType<typeof stat>>;
 	try {
-		if (!(await stat(filename)).isFile())
-			return new Response("Not found", { status: 404 });
+		fileStat = await stat(filename);
+		if (!fileStat.isFile()) return text("Not found", 404);
 	} catch (error) {
 		if (
 			(error as NodeJS.ErrnoException).code === "ENOENT" ||
 			(error as NodeJS.ErrnoException).code === "ENOTDIR"
 		) {
-			return new Response("Not found", { status: 404 });
+			return text("Not found", 404);
 		}
 		throw error;
+	}
+	const etag = `W/"${fileStat.size.toString(16)}-${Math.trunc(fileStat.mtimeMs).toString(16)}"`;
+	const headers = {
+		...securityHeaders,
+		"cache-control": immutable
+			? "public, max-age=31536000, immutable"
+			: "public, max-age=0, must-revalidate",
+		etag,
+	};
+	if (etagMatches(request.headers.get("if-none-match"), etag)) {
+		return new Response(null, { status: 304, headers });
 	}
 	const file = Bun.file(filename);
 	return new Response(request.method === "HEAD" ? null : file, {
 		headers: {
-			...securityHeaders,
+			...headers,
 			"content-type": file.type,
-			"content-length": String(file.size),
-			"cache-control": immutable
-				? "public, max-age=31536000, immutable"
-				: "public, max-age=0, must-revalidate",
+			"content-length": String(fileStat.size),
 		},
 	});
 }
@@ -126,10 +194,11 @@ async function documentResponse(request: Request, content: ContentService) {
 	const requestContext = new RouterContextProvider();
 	requestContext.set(contentContext, content);
 	const context = await staticHandler.query(request, { requestContext });
-	if (context instanceof Response) return context;
+	if (context instanceof Response) return withSecurityHeaders(context);
 
 	const headers = new Headers({
 		...securityHeaders,
+		"content-security-policy": documentContentSecurityPolicy,
 		"content-type": "text/html; charset=utf-8",
 		"cache-control": "no-store",
 	});
@@ -172,7 +241,7 @@ export async function startServer(options: ServerOptions = {}) {
 	const contact = options.contact ?? createContact();
 
 	return Bun.serve({
-		port: options.port ?? Number(Bun.env.PORT ?? 3000),
+		port: options.port ?? resolvePort(Bun.env.PORT),
 		development: false,
 		maxRequestBodySize: 16384,
 		idleTimeout: 30,
@@ -220,7 +289,7 @@ export async function startServer(options: ServerOptions = {}) {
 					new URL(request.url).pathname.slice("/scripts/".length),
 					request,
 				),
-			"/favicon.ico": () => {
+			"/favicon.ico": (request) => {
 				const avatar = config.profile.avatar.url.trim();
 				if (avatar && avatar !== "/favicon.ico") {
 					return new Response(null, {
@@ -232,28 +301,34 @@ export async function startServer(options: ServerOptions = {}) {
 						},
 					});
 				}
-				return new Response(Bun.file("./public/img/favicon.ico"), {
-					headers: securityHeaders,
+				const file = Bun.file("./public/img/favicon.ico");
+				return new Response(request.method === "HEAD" ? null : file, {
+					headers: {
+						...securityHeaders,
+						"cache-control": "public, max-age=3600",
+						"content-type": file.type,
+					},
 				});
 			},
-			"/.well-known/cf-2fa-verify.txt": () =>
-				new Response(Bun.env.CF_TEMP_TOKEN ?? ""),
+			"/.well-known/cf-2fa-verify.txt": (request) => {
+				const token = Bun.env.CF_TEMP_TOKEN ?? "";
+				if (!token)
+					return text("Not found", 404, { "cache-control": "no-store" });
+				return text(request.method === "HEAD" ? null : token, 200, {
+					"cache-control": "no-store",
+				});
+			},
 			"/index.html": (request) =>
-				new Response(null, {
-					status: 308,
-					headers: { location: `/${new URL(request.url).search}` },
-				}),
+				redirectResponse(`/${new URL(request.url).search}`),
 			"/work": (request) =>
-				new Response(null, {
-					status: 308,
-					headers: { location: `/projects${new URL(request.url).search}` },
-				}),
-			"/robots.txt": () =>
-				new Response(
-					`User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.site.url).href}\n`,
-					{
-						headers: { "content-type": "text/plain; charset=utf-8" },
-					},
+				redirectResponse(`/projects${new URL(request.url).search}`),
+			"/robots.txt": (request) =>
+				text(
+					request.method === "HEAD"
+						? null
+						: `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", config.site.url).href}\n`,
+					200,
+					{ "cache-control": "public, max-age=300" },
 				),
 			"/sitemap.xml": async (request) => {
 				const notes = await content.notes(request.signal);
@@ -271,23 +346,24 @@ export async function startServer(options: ServerOptions = {}) {
 				const urls = paths
 					.map(
 						(path) =>
-							`<url><loc>${new URL(path, config.site.url).href.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</loc></url>`,
+							`<url><loc>${escapeXml(new URL(path, config.site.url).href)}</loc></url>`,
 					)
 					.join("");
-				return new Response(
-					`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
-					{
-						headers: { "content-type": "application/xml; charset=utf-8" },
+				const body = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`;
+				return new Response(request.method === "HEAD" ? null : body, {
+					headers: {
+						...securityHeaders,
+						"cache-control": "public, max-age=300",
+						"content-type": "application/xml; charset=utf-8",
 					},
-				);
+				});
 			},
 		},
 		fetch: (request) => documentResponse(request, content),
 		error(error) {
 			console.error(error);
-			return new Response("Internal server error", {
-				status: 500,
-				headers: { "cache-control": "no-store" },
+			return text("Internal server error", 500, {
+				"cache-control": "no-store",
 			});
 		},
 	});
@@ -296,7 +372,10 @@ export async function startServer(options: ServerOptions = {}) {
 if (import.meta.main) {
 	const server = await startServer();
 	console.log(`Portfolio online at ${server.url}`);
+	let stopping = false;
 	const stop = async () => {
+		if (stopping) return;
+		stopping = true;
 		await server.stop(true);
 		process.exit(0);
 	};

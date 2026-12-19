@@ -78,7 +78,11 @@ async function select(html: string, selector: string): Promise<HtmlElement[]> {
 	}));
 }
 
-async function expectDocument(html: string, path: string) {
+async function expectDocument(
+	html: string,
+	path: string,
+	{ expectCanonical = true } = {},
+) {
 	const titles = await select(html, "title");
 	const descriptions = await select(html, 'meta[name="description"]');
 	const canonicals = await select(html, 'link[rel="canonical"]');
@@ -87,10 +91,14 @@ async function expectDocument(html: string, path: string) {
 	expect(titles[0]?.text).toBeTruthy();
 	expect(descriptions).toHaveLength(1);
 	expect(descriptions[0]?.attributes.content).toBeTruthy();
-	expect(canonicals).toHaveLength(1);
-	expect(canonicals[0]?.attributes.href).toBe(
-		new URL(path, config.site.url).href,
-	);
+	if (expectCanonical) {
+		expect(canonicals).toHaveLength(1);
+		expect(canonicals[0]?.attributes.href).toBe(
+			new URL(path, config.site.url).href,
+		);
+	} else {
+		expect(canonicals).toHaveLength(0);
+	}
 	expect(headings).toHaveLength(1);
 	expect(headings[0]?.text).toBeTruthy();
 	expect(
@@ -98,7 +106,7 @@ async function expectDocument(html: string, path: string) {
 			html,
 			'head title, head meta[name="description"], head link[rel="canonical"]',
 		),
-	).toHaveLength(3);
+	).toHaveLength(expectCanonical ? 3 : 2);
 	expect(html).not.toMatch(/%%[A-Z_]+%%/);
 	return titles[0]?.text ?? "";
 }
@@ -148,6 +156,14 @@ describe("React SSR portfolio", () => {
 			expect(response.headers.get("referrer-policy")).toBe(
 				"strict-origin-when-cross-origin",
 			);
+			expect(response.headers.get("x-frame-options")).toBe("DENY");
+			expect(response.headers.get("permissions-policy")).toContain("camera=()");
+			expect(response.headers.get("content-security-policy")).toContain(
+				"frame-ancestors 'none'",
+			);
+			expect(response.headers.get("content-security-policy")).toContain(
+				"https://challenges.cloudflare.com",
+			);
 			expect(await response.text()).not.toBe("");
 
 			const head = await request(path, { method: "HEAD", headers });
@@ -157,6 +173,9 @@ describe("React SSR portfolio", () => {
 				"cache-control",
 				"x-content-type-options",
 				"referrer-policy",
+				"x-frame-options",
+				"permissions-policy",
+				"content-security-policy",
 			]) {
 				expect(head.headers.get(header), `${path}: ${header}`).toBe(
 					response.headers.get(header),
@@ -177,7 +196,7 @@ describe("React SSR portfolio", () => {
 			expect(response.headers.get("cache-control")).toBe("no-store");
 			expect(response.headers.get("content-type")).toContain("text/html");
 			const html = await response.text();
-			await expectDocument(html, path);
+			await expectDocument(html, path, { expectCanonical: false });
 			const robots = await select(html, 'head meta[name="robots"]');
 			expect(robots).toHaveLength(1);
 			expect(robots[0]?.attributes.content?.split(/[,\s]+/)).toContain(
@@ -200,6 +219,10 @@ describe("React SSR portfolio", () => {
 			const response = await request(from);
 			expect(response.status, from).toBe(308);
 			expect(response.headers.get("location"), from).toBe(to);
+			expect(response.headers.get("x-frame-options"), from).toBe("DENY");
+			expect(response.headers.get("x-content-type-options"), from).toBe(
+				"nosniff",
+			);
 			await response.text();
 		}
 	});
@@ -357,7 +380,7 @@ describe("React SSR portfolio", () => {
 			expect(response.status).toBe(200);
 			const html = await response.text();
 			expect(await expectDocument(html, path)).toBe(
-				`${fixture.title} — ${config.profile.name}`,
+				`${config.profile.name} | ${fixture.title}`,
 			);
 			expect((await select(html, "h1"))[0]?.text).toBe(fixture.title);
 			expect(
@@ -438,6 +461,9 @@ describe("React SSR portfolio", () => {
 		const response = await request("/sitemap.xml");
 		expect(response.status).toBe(200);
 		expect(response.headers.get("content-type")).toContain("application/xml");
+		expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(response.headers.get("x-frame-options")).toBe("DENY");
+		expect(response.headers.get("cache-control")).toBe("public, max-age=300");
 		const locations = (await select(await response.text(), "url loc")).map(
 			(element) => element.text,
 		);
@@ -452,8 +478,42 @@ describe("React SSR portfolio", () => {
 		const robots = await request("/robots.txt");
 		expect(robots.status).toBe(200);
 		expect(robots.headers.get("content-type")).toContain("text/plain");
+		expect(robots.headers.get("x-content-type-options")).toBe("nosniff");
+		expect(robots.headers.get("cache-control")).toBe("public, max-age=300");
 		expect(await robots.text()).toContain(
 			`Sitemap: ${new URL("/sitemap.xml", config.site.url).href}`,
 		);
+	});
+
+	test("public assets support ETag revalidation and unconfigured verification token returns 404", async () => {
+		const asset = await request("/public/img/opengraph.svg");
+		expect(asset.status).toBe(200);
+		expect(asset.headers.get("x-frame-options")).toBe("DENY");
+		const etag = asset.headers.get("etag");
+		expect(etag).toBeTruthy();
+		await asset.text();
+
+		const notModified = await request("/public/img/opengraph.svg", {
+			headers: { "if-none-match": etag ?? "" },
+		});
+		expect(notModified.status).toBe(304);
+		expect(await notModified.text()).toBe("");
+
+		const rejected = await request("/public/img/opengraph.svg", {
+			method: "POST",
+		});
+		expect(rejected.status).toBe(405);
+		expect(rejected.headers.get("allow")).toBe("GET, HEAD");
+		expect(rejected.headers.get("x-content-type-options")).toBe("nosniff");
+
+		const traversal = await request("/public/../package.json");
+		expect([400, 404]).toContain(traversal.status);
+		expect(traversal.headers.get("x-content-type-options")).toBe("nosniff");
+
+		if (!Bun.env.CF_TEMP_TOKEN) {
+			const verify = await request("/.well-known/cf-2fa-verify.txt");
+			expect(verify.status).toBe(404);
+			expect(verify.headers.get("cache-control")).toBe("no-store");
+		}
 	});
 });
