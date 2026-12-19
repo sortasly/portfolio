@@ -10,12 +10,13 @@ export function SiteAvatar({
 	className?: string;
 }) {
 	const image: ImageSource = config.profile.avatar;
+	const avatarUrl = image.url.trim();
 	const dimensions = size === "lg" ? 112 : 32;
-	const githubAvatar = image.url.startsWith(
+	const githubAvatar = avatarUrl.startsWith(
 		"https://avatars.githubusercontent.com/",
 	);
 	const thumbnail = (pixels: number) => {
-		const url = new URL(image.url);
+		const url = new URL(avatarUrl);
 		url.searchParams.set("s", String(pixels));
 		return url.toString();
 	};
@@ -26,9 +27,9 @@ export function SiteAvatar({
 				className,
 			)}
 		>
-			{image.url.trim() ? (
+			{avatarUrl ? (
 				<AvatarImage
-					src={githubAvatar ? thumbnail(dimensions) : image.url}
+					src={githubAvatar ? thumbnail(dimensions) : avatarUrl}
 					srcSet={
 						githubAvatar
 							? `${thumbnail(dimensions)} 1x, ${thumbnail(dimensions * 2)} 2x, ${thumbnail(dimensions * 3)} 3x`

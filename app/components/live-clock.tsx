@@ -49,6 +49,7 @@ export function LiveClock({
 		<time
 			dateTime={now}
 			title={timeZone}
+			suppressHydrationWarning
 			className="inline-flex items-baseline gap-1.5 whitespace-nowrap tabular-nums"
 		>
 			<span className="font-medium">{time}</span>
