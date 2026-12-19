@@ -1,4 +1,6 @@
+import { useRouteLoaderData } from "react-router";
 import config from "../../config";
+import { resolvePublicAsset, type rootLoader } from "../lib/content-context";
 
 export function PageMeta({
 	title,
@@ -15,11 +17,13 @@ export function PageMeta({
 	type?: "website" | "article";
 	publishedTime?: string;
 }) {
+	const rootData = useRouteLoaderData<typeof rootLoader>("root");
 	const siteUrl = new URL(config.site.url);
 	const safePath = `/${path.replace(/^\/+/, "")}`;
 	const url = new URL(safePath, siteUrl).href;
 	const image = config.site.socialImage;
-	const imageUrl = new URL(image.url, siteUrl).href;
+	const resolvedImage = resolvePublicAsset(image.url, rootData?.publicAssets);
+	const imageUrl = new URL(resolvedImage, siteUrl).href;
 	const pageTitle = `${config.profile.name} | ${title}`;
 	return (
 		<>
