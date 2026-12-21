@@ -51,7 +51,15 @@ const test = base.extend({
 			// Remote image/font outages are outside this suite. App resource failures,
 			// console errors, hydration errors, and all uncaught exceptions still fail.
 			if (isExternalResourceFailure(message, baseURL)) return;
-			errors.push(`${message.location().url}: ${message.text()}`);
+			const locationUrl = message.location().url;
+			if (
+				baseURL &&
+				locationUrl === `${baseURL}/definitely-missing-route` &&
+				message.text().includes("status of 404")
+			) {
+				return;
+			}
+			errors.push(`${locationUrl}: ${message.text()}`);
 		};
 		page.on("pageerror", onPageError);
 		page.on("console", onConsole);
