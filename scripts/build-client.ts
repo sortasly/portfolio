@@ -223,9 +223,7 @@ export async function buildClient(production: boolean): Promise<ClientAssets> {
 		);
 	}
 
-	const styles = new Set([
-		production ? await externalizeFonts(css.artifact) : assetUrl(css.artifact),
-	]);
+	const styles = new Set([await externalizeFonts(css.artifact)]);
 	if (javascript.metadata.cssBundle) {
 		const importedStyles = findArtifact(javascript.metadata.cssBundle);
 		if (importedStyles.loader !== "css") {

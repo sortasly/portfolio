@@ -52,7 +52,12 @@ function Document({
 				{children}
 				<ScrollRestoration nonce={nonce} />
 				{assets?.entry ? (
-					<script type="module" src={assets.entry} nonce={nonce} />
+					<script
+						type="module"
+						src={assets.entry}
+						nonce={nonce}
+						suppressHydrationWarning
+					/>
 				) : null}
 			</body>
 		</html>

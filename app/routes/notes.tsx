@@ -29,13 +29,7 @@ export default function Notes() {
 			{Array.isArray(notes) ? (
 				<NotesList notes={notes} />
 			) : (
-				<Suspense
-					fallback={
-						<p className="text-sm text-muted-foreground" role="status">
-							Loading notes…
-						</p>
-					}
-				>
+				<Suspense fallback={<NotesSkeleton />}>
 					<Await
 						resolve={notes}
 						errorElement={
@@ -76,6 +70,31 @@ export default function Notes() {
 					<ArrowRight aria-hidden="true" className="size-4" />
 				</Link>
 			</div>
+		</div>
+	);
+}
+
+function NotesSkeleton() {
+	return (
+		<div role="status" aria-label="Loading notes" className="space-y-5">
+			<span className="sr-only">Loading notes…</span>
+			{[0, 1].map((item) => (
+				<Card key={item} className="border py-0 shadow-none ring-0">
+					<CardContent className="flex flex-col items-center gap-5 p-6 min-[801px]:items-start min-[801px]:p-8">
+						<div className="flex items-center gap-3">
+							<div className="h-5 w-16 animate-pulse rounded-full bg-muted motion-reduce:animate-none" />
+							<div className="h-4 w-24 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+							<div className="h-4 w-16 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+						</div>
+						<div className="w-full max-w-2xl space-y-3">
+							<div className="mx-auto h-7 w-2/3 animate-pulse rounded bg-muted motion-reduce:animate-none min-[801px]:mx-0" />
+							<div className="h-4 w-full animate-pulse rounded bg-muted/80 motion-reduce:animate-none" />
+							<div className="mx-auto h-4 w-5/6 animate-pulse rounded bg-muted/80 motion-reduce:animate-none min-[801px]:mx-0" />
+						</div>
+						<div className="h-4 w-28 animate-pulse rounded bg-muted motion-reduce:animate-none" />
+					</CardContent>
+				</Card>
+			))}
 		</div>
 	);
 }

@@ -17,8 +17,10 @@ import {
 } from "react-router";
 import config from "../../config";
 import type { rootLoader } from "../lib/content-context";
+import { prefetchRoute } from "../lib/route-prefetch";
 import { cn } from "../lib/utils";
 import { CommandPalette } from "./command-palette";
+import { NavigationProgress } from "./navigation-progress";
 import {
 	Tooltip,
 	TooltipContent,
@@ -73,6 +75,17 @@ export function SiteShell({
 	const location = useLocation();
 	const navigate = useNavigate();
 	const pending = useNavigation();
+	const isNavigating = pending.state !== "idle";
+	const [showPendingState, setShowPendingState] = useState(false);
+
+	useEffect(() => {
+		if (!isNavigating) {
+			setShowPendingState(false);
+			return;
+		}
+		const timer = window.setTimeout(() => setShowPendingState(true), 150);
+		return () => window.clearTimeout(timer);
+	}, [isNavigating]);
 	const [routeMotion, setRouteMotion] = useState<RouteMotion>({
 		pathname: location.pathname,
 		mode: "plain",
@@ -141,6 +154,7 @@ export function SiteShell({
 
 	return (
 		<TooltipProvider delay={250}>
+			<NavigationProgress active={isNavigating} />
 			<div className="relative isolate flex min-h-svh flex-col">
 				<div
 					aria-hidden="true"
@@ -167,7 +181,14 @@ export function SiteShell({
 														viewTransition={location.pathname !== to}
 														aria-label={label}
 														aria-current={activeNavigation ? "page" : false}
-														className="flex size-10 items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground motion-reduce:transition-none min-[380px]:size-11 min-[801px]:w-auto min-[801px]:px-3"
+														data-pending={
+															isNavigating && pending.location?.pathname === to
+																? ""
+																: undefined
+														}
+														onPointerEnter={() => prefetchRoute(to)}
+														onFocus={() => prefetchRoute(to)}
+														className="flex size-10 items-center justify-center gap-2 rounded-xl border border-transparent text-sm font-medium text-muted-foreground transition-[background-color,border-color,box-shadow] duration-150 hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border aria-[current=page]:bg-accent aria-[current=page]:text-foreground data-[pending]:animate-pulse data-[pending]:border-border/70 data-[pending]:bg-accent/50 data-[pending]:text-foreground motion-reduce:transition-none motion-reduce:data-[pending]:animate-none min-[380px]:size-11 min-[801px]:w-auto min-[801px]:px-3"
 													/>
 												}
 											>
@@ -285,7 +306,8 @@ export function SiteShell({
 						});
 					}}
 					className={cn(
-						"mx-auto w-full max-w-portfolio flex-1 px-6 pt-4 pb-8 outline-none sm:px-8 min-[801px]:px-10",
+						"mx-auto w-full max-w-portfolio flex-1 px-6 pt-4 pb-8 outline-none transition-opacity duration-150 motion-reduce:transition-none sm:px-8 min-[801px]:px-10",
+						showPendingState && "opacity-75",
 					)}
 				>
 					{children}

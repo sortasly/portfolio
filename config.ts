@@ -148,6 +148,14 @@ const config = {
 					icon: chatGptIcon,
 					profileOnly: true,
 				},
+				{
+					platform: "Last.fm",
+					url: "https://www.last.fm/user/lilsnibbi",
+					icon: {
+						url: "/public/img/tools/lastfm.svg",
+					},
+					profileOnly: true,
+				},
 			],
 		},
 	},
@@ -394,6 +402,18 @@ const config = {
 				description: "A fast coding workspace for working with AI agents.",
 				icon: {
 					url: "https://raw.githubusercontent.com/pingdotgg/t3code/main/assets/prod/logo.svg",
+				},
+			},
+			{
+				name: "CodeRabbit",
+				description: "Automated AI code reviews on pull requests.",
+				icon: { url: "/public/img/tools/coderabbit.svg" },
+			},
+			{
+				name: "Renovate",
+				description: "Automated dependency updates across repositories.",
+				icon: {
+					url: "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/renovate.svg",
 				},
 			},
 		],

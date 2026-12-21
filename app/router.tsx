@@ -7,6 +7,7 @@ import {
 	projectsLoader,
 	rootLoader,
 } from "./lib/content-context";
+import { routeImporters } from "./lib/route-prefetch";
 import Root, { ErrorBoundary } from "./root";
 import Home from "./routes/home";
 import NotFound from "./routes/not-found";
@@ -28,7 +29,7 @@ export function createRoutes(
 					id: "about",
 					path: "about",
 					lazy: async () => ({
-						Component: (await import("./routes/about")).default,
+						Component: (await routeImporters["/about"]()).default,
 					}),
 					loader: aboutLoader,
 				},
@@ -36,7 +37,7 @@ export function createRoutes(
 					id: "tools",
 					path: "tools",
 					lazy: async () => ({
-						Component: (await import("./routes/tools")).default,
+						Component: (await routeImporters["/tools"]()).default,
 					}),
 				},
 				{
@@ -49,7 +50,7 @@ export function createRoutes(
 					id: "projects",
 					path: "projects",
 					lazy: async () => ({
-						Component: (await import("./routes/projects")).default,
+						Component: (await routeImporters["/projects"]()).default,
 					}),
 					loader: projectsLoader,
 				},
@@ -65,7 +66,7 @@ export function createRoutes(
 					id: "notes",
 					path: "notes",
 					lazy: async () => ({
-						Component: (await import("./routes/notes")).default,
+						Component: (await routeImporters["/notes"]()).default,
 					}),
 					loader: notesIndexLoader,
 				},
@@ -81,7 +82,7 @@ export function createRoutes(
 					id: "contact",
 					path: "contact",
 					lazy: async () => ({
-						Component: (await import("./routes/contact")).default,
+						Component: (await routeImporters["/contact"]()).default,
 					}),
 				},
 				{
