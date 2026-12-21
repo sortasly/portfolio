@@ -18,7 +18,7 @@ type ReadingPage = {
 const uses: ReadingPage = {
 	path: "/tools",
 	navigation: "What I use",
-	first: { id: "pc", label: "My PC & hardware." },
+	first: { id: "pc", label: "My PC & hardware" },
 	middle: { id: "development", label: "Development tools" },
 	last: { id: "software", label: "Everyday software" },
 };
