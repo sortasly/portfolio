@@ -1,13 +1,30 @@
 "use client";
 
 import { Download, ExternalLink, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/utils";
 import { Button, buttonVariants } from "./ui/button";
 
+const PdfCanvasViewer = lazy(() => import("./pdf-canvas-viewer"));
+
 const FOCUSABLE_SELECTOR =
 	'a[href], button:not(:disabled), iframe, [tabindex]:not([tabindex="-1"])';
+
+function supportsInlinePdf(): boolean {
+	if (typeof navigator === "undefined") return true;
+	const ua = navigator.userAgent ?? "";
+	const isAndroid = /Android/i.test(ua);
+	const isIos = /iPhone|iPad|iPod/i.test(ua);
+	const isIpadDesktopMode =
+		(/Macintosh/i.test(ua) || navigator.platform === "MacIntel") &&
+		navigator.maxTouchPoints > 1;
+	if (isAndroid || isIos || isIpadDesktopMode) return false;
+	if ("pdfViewerEnabled" in navigator && !navigator.pdfViewerEnabled) {
+		return false;
+	}
+	return true;
+}
 
 export function ResumePreviewModal({
 	open,
@@ -23,9 +40,11 @@ export function ResumePreviewModal({
 	const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 	const previousFocusRef = useRef<HTMLElement | null>(null);
 	const [mounted, setMounted] = useState(false);
+	const [useNativeIframe, setUseNativeIframe] = useState(true);
 
 	useEffect(() => {
 		setMounted(true);
+		setUseNativeIframe(supportsInlinePdf());
 	}, []);
 
 	useEffect(() => {
@@ -148,11 +167,28 @@ export function ResumePreviewModal({
 					</div>
 				</div>
 				<div className="relative flex min-h-0 flex-1 bg-muted">
-					<iframe
-						src={resumeUrl}
-						title="Cooper's resume"
-						className="h-full w-full flex-1 border-0 bg-white"
-					/>
+					{useNativeIframe ? (
+						<iframe
+							src={resumeUrl}
+							title="Cooper's resume"
+							className="h-full w-full flex-1 border-0 bg-white"
+						/>
+					) : (
+						<Suspense
+							fallback={
+								<div
+									role="status"
+									aria-label="Loading resume preview"
+									className="flex flex-1 items-center justify-center p-5"
+								>
+									<span className="sr-only">Loading resume preview…</span>
+									<div className="aspect-[8.5/11] w-full max-w-2xl animate-pulse rounded-lg border border-border bg-card/80 motion-reduce:animate-none" />
+								</div>
+							}
+						>
+							<PdfCanvasViewer resumeUrl={resumeUrl} />
+						</Suspense>
+					)}
 				</div>
 			</div>
 		</div>,
